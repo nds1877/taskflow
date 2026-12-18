@@ -1,0 +1,2659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <meta name="theme-color" content="#FFC72C">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 32 32'%3E%3Crect x='-4' y='-4' width='32' height='32' rx='8' fill='%23FFC72C'/%3E%3Cg fill='none' stroke='%231d1b17' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4H5.5A1.5 1.5 0 004 5.5v14A1.5 1.5 0 005.5 21h10a1.5 1.5 0 001.5-1.5V13'/%3E%3Cpath d='M7.5 2.5v3M11 2.5v3M7 10h4.5M7 13.5h3.5M7 17h7'/%3E%3Cpath d='M18.6 3.4a1.6 1.6 0 012.3 2.3l-7.4 7.4-3 .8.8-3z'/%3E%3C/g%3E%3C/svg%3E">
+  <title>TASKFLOW NDC1877 v3.1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script crossorigin src="https://unpkg.com/react@18.2.0/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.23.10/babel.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ═══ v3.0 DESIGN TOKENS — "Saffron" ═══
+       Built from ui-design-principles.md:
+       · 3 groups only — warm neutrals (one hue, lightness steps) · ONE brand (saffron) · semantic (ok / danger)
+       · page = darkest, card = lighter, raised = lightest (both modes)
+       · depth = hairline border + lighter top edge + 2-layer shadow (short dark + long soft)
+       · names by role, not by mode. Small text ≥ 4.5:1 in both themes. */
+    :root {
+      color-scheme: light;
+      /* neutrals (hue 40, lightness steps) */
+      --bg:        #f4f2ee;
+      --bg-glow:   rgba(255,199,44,0.20);
+      --surface:   #ffffff;
+      --surface2:  #f3f0ea;
+      --input-bg:  #fcfbf9;
+      --edge:      #e5e1d9;
+      --border:    #cfc9bf;
+      --field:     #d3cdc3;
+      --line:      #ece8e1;
+      --fg:        #1d1b17;
+      --fg2:       #4f4a42;
+      --fg3:       #6e685e;
+
+      /* brand — one colour, main actions only */
+      --brand:      #FFC72C;
+      --brand-2:    #FFB000;
+      --brand-deep: #E2A200;
+      --brand-edge: rgba(120,80,0,0.28);
+      --on-brand:   #1d1b17;
+      --brand-soft: #FFF5D3;
+      --brand-text: #855A00;
+
+      /* legacy aliases used inline by components */
+      --yellow:      var(--brand);
+      --on-yellow:   var(--on-brand);
+      --yellow-edge: var(--brand-edge);
+      --yellow-sub:  #5c4300;
+      --accent:      var(--brand);
+      --accent-ink:  var(--on-brand);
+      --accent-text: var(--brand-text);
+      --accent-bg:   var(--brand-soft);
+      --ring:        rgba(255,190,20,0.38);
+      --squig:       var(--brand-deep);
+
+      /* semantic */
+      --ok-text:    #15703a;
+      --ok-bg:      #e6f4ea;
+      --done-bg:    #f1f9f3;
+      --danger:     #b42318;
+      --danger-bg:  #fdeceb;
+
+      --ring-fill:  var(--brand-deep);
+      --ring-ok:    var(--ok-text);
+      --ring-track: var(--line);
+
+      /* ink = inverted raised surface (toast, bulk-rank bar, DONE button) */
+      --ink:       #1d1b17;
+      --ink-fg:    #f7f3ea;
+      --ink-fg2:   #c9c2b4;
+      --ink-line:  rgba(255,255,255,0.14);
+
+      --btn-bg: var(--ink);
+      --btn-fg: var(--ink-fg);
+
+      /* depth */
+      --hi:        inset 0 1px 0 rgba(255,255,255,0.9);
+      --shadow:    0 1px 2px rgba(40,30,10,0.06), 0 6px 20px -6px rgba(40,30,10,0.10);
+      --shadow-lg: 0 2px 4px rgba(40,30,10,0.07), 0 16px 36px -10px rgba(40,30,10,0.18);
+      --btn-shadow: inset 0 1px 0 rgba(255,255,255,0.55), 0 1px 2px rgba(120,80,0,0.25), 0 6px 14px -6px rgba(200,140,0,0.55);
+
+      /* v3.1 type system — display (headings) · body (UI) · numbers = tabular body */
+      --display: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif;
+      --body:    'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --cond:    var(--body);
+      --mono:    var(--body);
+      --logo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d1b17' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4H5.5A1.5 1.5 0 004 5.5v14A1.5 1.5 0 005.5 21h10a1.5 1.5 0 001.5-1.5V13'/%3E%3Cpath d='M7.5 2.5v3M11 2.5v3M7 10h4.5M7 13.5h3.5M7 17h7'/%3E%3Cpath d='M18.6 3.4a1.6 1.6 0 012.3 2.3l-7.4 7.4-3 .8.8-3z'/%3E%3C/svg%3E");
+    }
+    html[data-dark] {
+      color-scheme: dark;
+      --bg:        #0f0e0c;
+      --bg-glow:   rgba(255,199,44,0.10);
+      --surface:   #1a1815;
+      --surface2:  #24221e;
+      --input-bg:  #141310;
+      --edge:      #2f2c27;
+      --border:    #4a453e;
+      --field:     #3d3933;
+      --line:      #282521;
+      --fg:        #f0ebe1;
+      --fg2:       #c6bfb2;
+      --fg3:       #9e978b;
+
+      --brand-soft: #2c2511;
+      --brand-text: #FFD35A;
+      --brand-edge: rgba(0,0,0,0.5);
+      --yellow-sub: #5c4300;
+      --ring:       rgba(255,199,44,0.30);
+      --squig:      var(--brand);
+
+      --ok-text:   #6fdc9a;
+      --ok-bg:     #12271a;
+      --done-bg:   #13201a;
+      --danger:    #ff8a80;
+      --danger-bg: #37150f;
+
+      --ring-fill: var(--brand);
+
+      --ink:       #2c2925;
+      --ink-fg:    #f0ebe1;
+      --ink-fg2:   #b8b1a4;
+
+      --btn-bg: #f0ebe1;
+      --btn-fg: #1a1815;
+
+      --hi:        inset 0 1px 0 rgba(255,255,255,0.05);
+      --shadow:    0 1px 2px rgba(0,0,0,0.5), 0 8px 24px -8px rgba(0,0,0,0.6);
+      --shadow-lg: 0 2px 4px rgba(0,0,0,0.5), 0 18px 40px -10px rgba(0,0,0,0.7);
+      --btn-shadow: inset 0 1px 0 rgba(255,255,255,0.45), 0 1px 2px rgba(0,0,0,0.5), 0 8px 18px -8px rgba(255,176,0,0.35);
+    }
+
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: var(--body);
+      background: var(--bg);
+      color: var(--fg);
+      -webkit-font-smoothing: antialiased;
+      font-feature-settings: 'cv11', 'ss01', 'tnum';
+      font-variant-numeric: tabular-nums;
+      transition: background 0.2s, color 0.2s;
+    }
+    input, select, button, textarea { font-family: var(--body); }
+    button { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible { outline: 2px solid var(--brand-deep); outline-offset: 2px; }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--brand-deep) !important;
+      box-shadow: 0 0 0 4px var(--ring);
+    }
+    input::placeholder, textarea::placeholder { color: var(--fg3); opacity: 1; }
+    select option { background: var(--surface); color: var(--fg); }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::selection { background: var(--brand); color: var(--on-brand); }
+
+    @keyframes fadeIn   { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes slideUp  { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes sheetUp  { from{opacity:0;transform:translateY(100%)} to{opacity:1;transform:translateY(0)} }
+    @keyframes toastIn  { from{opacity:0;transform:translate(-50%,16px)} to{opacity:1;transform:translate(-50%,0)} }
+    @keyframes pulse    { 0%,100%{opacity:1} 50%{opacity:0.4} }
+    .fade-in  { animation: fadeIn  0.25s ease forwards; }
+    .slide-up { animation: slideUp 0.3s  ease forwards; }
+    .pulse    { animation: pulse   1.5s  infinite; }
+
+    /* ── surfaces ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--edge);
+      border-radius: 16px;
+      box-shadow: var(--hi), var(--shadow);
+      transition: background 0.2s, transform 0.15s, box-shadow 0.15s;
+    }
+    .chip {
+      display: inline-flex; align-items: center;
+      padding: 3px 10px; border-radius: 999px;
+      font-size: 0.7rem; font-weight: 700;
+      font-family: var(--cond);
+      letter-spacing: 0.06em; text-transform: uppercase;
+    }
+    .chip-y { background: var(--brand-soft); color: var(--brand-text); box-shadow: inset 0 0 0 1px rgba(226,162,0,0.35); }
+    .tile-hover { cursor: pointer; }
+    .tile-hover:hover { transform: translateY(-2px); box-shadow: var(--hi), var(--shadow-lg); }
+    .tile-hover:active { transform: translateY(0) scale(0.99); }
+
+    .pattern {
+      background:
+        radial-gradient(700px 420px at 50% -10%, var(--bg-glow), transparent 70%),
+        var(--bg);
+    }
+
+    /* ── header (neutral glass bar + saffron brand mark) + drawer ── */
+    .hdr {
+      background: color-mix(in srgb, var(--surface) 86%, transparent);
+      -webkit-backdrop-filter: saturate(1.4) blur(12px);
+      backdrop-filter: saturate(1.4) blur(12px);
+      color: var(--fg);
+      position: sticky; top: 0; z-index: 100;
+      display: flex; align-items: center; gap: 8px;
+      min-height: 68px; padding: 10px 12px;
+      border-bottom: 1px solid var(--edge);
+      box-shadow: 0 1px 0 rgba(255,255,255,0.04), 0 6px 18px -12px rgba(40,30,10,0.25);
+    }
+    .hdr-brand { flex: 1; min-width: 0; position: relative; padding-left: 50px; }
+    .hdr-brand::before {
+      content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+      width: 40px; height: 40px; border-radius: 12px;
+      background: var(--logo) center / 24px 24px no-repeat, linear-gradient(160deg, var(--brand), var(--brand-2));
+      box-shadow: var(--btn-shadow);
+    }
+    .hdr-word { font-weight: 900; font-size: 1rem; letter-spacing: 0.06em; line-height: 1.1; color: var(--fg); }
+    .hdr-id { font-family: var(--mono); font-size: 0.72rem; font-weight: 600; color: var(--fg2); letter-spacing: 0.16em; margin-top: 1px; line-height: 1.2; }
+    .hdr-ver { font-family: var(--mono); font-size: 0.7rem; font-weight: 600; color: var(--brand-text); letter-spacing: 0.08em; line-height: 1.2; }
+    .ib {
+      width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0;
+      border: 1px solid var(--edge); background: var(--surface); color: var(--fg);
+      box-shadow: var(--hi), 0 1px 2px rgba(40,30,10,0.06);
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      transition: background 0.15s;
+    }
+    .ib:hover  { background: var(--surface2); }
+    .ib:active { transform: scale(0.96); }
+    .hdr-out {
+      min-height: 44px; padding: 0 14px; border-radius: 12px; cursor: pointer; flex-shrink: 0;
+      background: var(--surface); color: var(--fg2); border: 1px solid var(--edge);
+      box-shadow: var(--hi), 0 1px 2px rgba(40,30,10,0.06);
+      font-family: var(--cond); font-weight: 700; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase;
+    }
+    .hdr-out:hover { color: var(--danger); border-color: var(--danger); }
+    .scrim {
+      position: fixed; inset: 0; background: rgba(15,12,8,0.5); z-index: 999;
+      -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+      opacity: 0; pointer-events: none; transition: opacity 0.22s;
+    }
+    .scrim.open { opacity: 1; pointer-events: auto; }
+    .drawer {
+      position: fixed; top: 0; left: 0; bottom: 0; width: 284px; max-width: 84vw;
+      background: var(--surface); z-index: 1000; border-right: 1px solid var(--edge);
+      box-shadow: var(--shadow-lg);
+      transform: translateX(-100%); transition: transform 0.25s ease;
+      display: flex; flex-direction: column; overflow-y: auto;
+    }
+    .drawer.open { transform: none; }
+    .dr-top {
+      padding: 18px 14px 18px 18px; color: var(--fg);
+      border-bottom: 1px solid var(--edge);
+      background: radial-gradient(260px 120px at 0% 0%, var(--bg-glow), transparent 75%), var(--surface);
+      display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;
+    }
+    .dr-word { font-weight: 900; font-size: 1.35rem; letter-spacing: -0.01em; }
+    .dr-word em {
+      font-style: normal; padding: 0 7px; border-radius: 8px; margin-left: 2px;
+      background: linear-gradient(160deg, var(--brand), var(--brand-2)); color: var(--on-brand);
+    }
+    .dr-id { font-family: var(--mono); font-size: 0.72rem; font-weight: 600; color: var(--fg3); letter-spacing: 0.14em; margin-top: 6px; text-transform: uppercase; }
+    .dr-item {
+      display: flex; align-items: center; gap: 12px; min-height: 50px; margin: 2px 10px; padding: 0 12px; cursor: pointer;
+      border-radius: 12px;
+      font-family: var(--cond); font-weight: 600; font-size: 0.84rem; letter-spacing: 0.06em;
+      color: var(--fg2); user-select: none; transition: background 0.15s, color 0.15s;
+    }
+    .dr-item:hover { background: var(--surface2); color: var(--fg); }
+    .dr-item.on { background: var(--brand-soft); color: var(--fg); font-weight: 800; box-shadow: inset 3px 0 0 var(--brand-deep); }
+    .dr-item.on svg { color: var(--brand-text); }
+
+    /* ── page title + squiggle ── */
+    .pg-head { padding: 22px 16px 4px; }
+    .pg-t { font-size: 1.6rem; font-weight: 900; line-height: 1.12; color: var(--fg); letter-spacing: -0.02em; text-transform: uppercase; overflow-wrap: anywhere; }
+    .squig { display: block; color: var(--squig); margin-top: 6px; max-width: 100%; }
+    .pg-sub { font-family: var(--mono); font-size: 0.74rem; font-weight: 500; color: var(--fg3); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 8px; overflow-wrap: anywhere; }
+
+    /* ── section heading ── */
+    .sec-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0 10px; flex-wrap: wrap; }
+    .sec-l {
+      display: flex; align-items: center; gap: 8px;
+      font-family: var(--cond); font-weight: 800; font-size: 0.78rem;
+      color: var(--fg3); letter-spacing: 0.14em; text-transform: uppercase;
+    }
+    .sec-r { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .toggle-t { font-family: var(--mono); font-size: 0.72rem; font-weight: 600; color: var(--fg3); letter-spacing: 0.06em; margin-left: auto; }
+    .btn-s {
+      display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap;
+      background: var(--surface); color: var(--fg);
+      border: 1px solid var(--edge); box-shadow: var(--hi), 0 1px 2px rgba(40,30,10,0.08);
+      min-height: 44px; padding: 0 14px; border-radius: 12px;
+      font-family: var(--cond); font-weight: 700; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase;
+      transition: background 0.15s;
+    }
+    .btn-s svg { color: var(--brand-text); }
+    .btn-s:hover  { background: var(--surface2); }
+    .btn-s:active { transform: scale(0.97); }
+
+    /* ── admin home (v3.1: fits one screen · MANAGE BUSINESS = primary) ── */
+    .home { display: flex; flex-direction: column; gap: 12px; padding-top: 16px; }
+    .home-hi { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; padding: 0 2px; }
+    .home-greet { font-family: var(--display); font-weight: 800; font-size: 1.3rem; line-height: 1.1; letter-spacing: -0.02em; color: var(--fg); text-transform: uppercase; overflow-wrap: anywhere; }
+    .home-greet span { color: var(--fg3); font-weight: 700; }
+    .home-date { font-size: 0.72rem; font-weight: 600; color: var(--fg3); letter-spacing: 0.08em; }
+    button.card { font: inherit; color: inherit; text-align: left; width: 100%; cursor: pointer; }
+    .prime {
+      position: relative; overflow: hidden; width: 100%; padding: 18px; cursor: pointer; text-align: left; font: inherit;
+      display: flex; align-items: center; gap: 14px;
+      background:
+        radial-gradient(320px 180px at 100% 0%, rgba(255,255,255,0.45), transparent 70%),
+        linear-gradient(150deg, var(--brand) 0%, var(--brand-2) 100%);
+      color: var(--on-brand); border: 1px solid var(--brand-edge); border-radius: 20px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), 0 2px 4px rgba(120,80,0,0.18), 0 16px 34px -14px rgba(200,140,0,0.55);
+      transition: transform 0.15s;
+    }
+    .prime:hover  { transform: translateY(-2px); }
+    .prime:active { transform: scale(0.99); }
+    .prime::after {
+      content: '1877'; position: absolute; right: 56px; bottom: -16px;
+      font-family: var(--display); font-weight: 800; font-size: 4.4rem; letter-spacing: -0.05em; line-height: 1;
+      color: rgba(29,27,23,0.06); pointer-events: none;
+    }
+    .prime-ico { width: 52px; height: 52px; border-radius: 16px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: #1d1b17; color: #FFC72C; box-shadow: 0 6px 14px -6px rgba(0,0,0,0.5); }
+    .prime-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; position: relative; z-index: 1; }
+    .prime-k { font-size: 0.66rem; font-weight: 800; letter-spacing: 0.14em; color: var(--yellow-sub); text-transform: uppercase; }
+    .prime-t { font-family: var(--display); font-weight: 800; font-size: 1.45rem; line-height: 1.05; letter-spacing: -0.02em; text-transform: uppercase; }
+    .prime-s { font-size: 0.76rem; font-weight: 700; letter-spacing: 0.04em; color: var(--yellow-sub); text-transform: uppercase; }
+    .prime-go { width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.55); position: relative; z-index: 1; }
+    .home-sec { padding: 6px 2px 0; }
+    .setup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .mini { display: flex; align-items: center; gap: 12px; padding: 12px; min-height: 70px; }
+    .mini-ico {
+      width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--brand-soft); color: var(--brand-text); box-shadow: inset 0 0 0 1px rgba(226,162,0,0.28);
+      transition: background 0.15s, color 0.15s;
+    }
+    .mini:hover .mini-ico { background: linear-gradient(160deg, var(--brand), var(--brand-2)); color: var(--on-brand); }
+    .mini-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+    .mini-t { font-weight: 700; font-size: 0.74rem; letter-spacing: 0.05em; color: var(--fg2); text-transform: uppercase; line-height: 1.15; }
+    .mini-n { font-family: var(--display); font-weight: 800; font-size: 1.3rem; color: var(--fg); line-height: 1; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mini-n small { font-family: var(--body); font-size: 0.64rem; font-weight: 600; color: var(--fg3); letter-spacing: 0.06em; margin-left: 5px; text-transform: uppercase; }
+    .row-card { min-height: 62px; }
+    .row-go { color: var(--fg3); flex-shrink: 0; }
+
+    /* ── side panel (v3.1: task / user lists slide in from the right) ── */
+    .sp {
+      position: fixed; top: 0; right: 0; bottom: 0; width: 480px; max-width: 94vw; z-index: 1000;
+      background: var(--bg); border-left: 1px solid var(--edge); box-shadow: var(--shadow-lg);
+      transform: translateX(100%); visibility: hidden;
+      transition: transform 0.25s ease, visibility 0s linear 0.25s;
+      display: flex; flex-direction: column;
+    }
+    .sp.open { transform: none; visibility: visible; transition: transform 0.25s ease, visibility 0s; }
+    .sp-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 12px 12px 16px; border-bottom: 1px solid var(--edge); background: var(--surface); flex-shrink: 0; }
+    .sp-t { display: flex; align-items: center; gap: 8px; font-family: var(--display); font-weight: 800; font-size: 1.15rem; letter-spacing: -0.01em; text-transform: uppercase; color: var(--fg); }
+    .sp-b { flex: 1; overflow-y: auto; padding: 14px; -webkit-overflow-scrolling: touch; }
+    .list-tg { gap: 8px; }
+    .list-tg .chip { padding: 2px 8px; }
+
+    /* ── manage business ── */
+    .biz-h { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .biz-n { font-weight: 900; font-size: 1.1rem; color: var(--fg); text-transform: uppercase; letter-spacing: 0.01em; }
+    .biz-line { flex: 1; height: 1px; background: var(--edge); }
+    .dept { padding: 14px 16px; min-height: 66px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .dept-n { font-weight: 800; font-size: 1rem; letter-spacing: 0.02em; color: var(--fg); text-transform: uppercase; }
+    .dept-s { font-family: var(--mono); font-size: 0.72rem; color: var(--fg3); margin-top: 3px; }
+    .dept-go {
+      width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--brand-soft); color: var(--brand-text);
+      transition: background 0.15s, color 0.15s;
+    }
+    .dept:hover .dept-go { background: linear-gradient(160deg, var(--brand), var(--brand-2)); color: var(--on-brand); }
+
+    /* ── progress ── */
+    .ring { color: var(--fg); flex-shrink: 0; }
+    .ring-t { fill: currentColor; font-family: var(--mono); font-weight: 700; font-size: 12px; }
+    .prog { padding: 14px 16px; margin-bottom: 14px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .prog-date { font-family: var(--mono); font-size: 0.72rem; color: var(--fg3); letter-spacing: 0.12em; text-transform: uppercase; }
+    .prog-nums { font-family: var(--mono); font-size: 0.74rem; color: var(--fg3); letter-spacing: 0.06em; margin-top: 4px; text-transform: uppercase; }
+    .prog-nums b { font-size: 1.15rem; font-weight: 700; margin-right: 3px; color: var(--fg); }
+    .prog-nums b.ok { color: var(--ok-text); margin-left: 12px; }
+
+    /* ── task table (Staff + Manage Business) — every row same size ── */
+    .tt-wrap { overflow: hidden; }
+    .tt { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .tt th {
+      background: var(--surface2); color: var(--fg3); text-align: left;
+      font-weight: 700; font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase;
+      padding: 11px 8px; border-bottom: 1px solid var(--edge);
+    }
+    .tt td {
+      padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: middle;
+      font-size: 0.9rem; font-weight: 600; color: var(--fg); line-height: 1.25;
+    }
+    .tt tbody tr { transition: background 0.15s; }
+    .tt tbody tr:last-child td { border-bottom: 0; }
+    .tt .tt-sl { width: 36px; text-align: center; font-family: var(--mono); color: var(--fg3); }
+    .tt .tt-dl { width: 72px; }
+    .tt .tt-dn { width: 96px; text-align: right; }
+    .tt-name { overflow-wrap: anywhere; }
+    .tt-time { font-family: var(--mono); font-size: 0.84rem; font-weight: 600; color: var(--fg2); }
+    .tt .late .tt-time { color: var(--danger); font-weight: 800; }
+    .tt-late { display: inline-block; font-family: var(--mono); font-size: 0.7rem; font-weight: 700; color: var(--danger); background: var(--danger-bg); padding: 1px 6px; border-radius: 6px; margin-top: 3px; }
+    .tt tr.done td { background: var(--done-bg); }
+    .tt tr.done .tt-name { color: var(--fg2); }
+    .tt-by {
+      display: flex; flex-direction: column; align-items: flex-end; gap: 2px;
+      font-family: var(--mono); font-size: 0.7rem; font-weight: 600; color: var(--fg3);
+      overflow-wrap: anywhere; text-align: right;
+    }
+    .tt-ok { font-weight: 800; color: var(--ok-text); font-size: 0.74rem; }
+    .btn-done {
+      width: 100%; min-height: 44px; padding: 0 8px; cursor: pointer; white-space: nowrap;
+      background: var(--btn-bg); color: var(--btn-fg);
+      border: 0; border-radius: 12px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 1px 2px rgba(0,0,0,0.25), 0 6px 14px -8px rgba(0,0,0,0.5);
+      font-family: var(--cond); font-weight: 800; font-size: 0.76rem; letter-spacing: 0.06em; text-transform: uppercase;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .btn-done:hover  { background: linear-gradient(160deg, var(--brand), var(--brand-2)); color: var(--on-brand); }
+    .btn-done:active { transform: scale(0.97); }
+    .btn-done:disabled { opacity: 0.55; cursor: wait; }
+    .done-tg {
+      display: flex; align-items: center; gap: 8px; width: 100%; min-height: 50px; margin-top: 12px;
+      padding: 0 16px; cursor: pointer; text-align: left;
+      background: var(--surface); color: var(--fg2);
+      border: 1px solid var(--edge); border-radius: 14px; box-shadow: var(--hi), var(--shadow);
+      font-family: var(--cond); font-weight: 700; font-size: 0.76rem; letter-spacing: 0.1em; text-transform: uppercase;
+    }
+    .done-tg:hover { background: var(--surface2); }
+    .alldone {
+      padding: 34px 20px; text-align: center; margin-bottom: 14px;
+      background: radial-gradient(320px 160px at 50% 0%, var(--bg-glow), transparent 75%), var(--surface);
+    }
+    .alldone-ico { width: 64px; height: 64px; border-radius: 20px; background: linear-gradient(160deg, var(--brand), var(--brand-2)); color: var(--on-brand); box-shadow: var(--btn-shadow); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; }
+    .alldone-t { font-weight: 900; font-size: 1.6rem; color: var(--fg); letter-spacing: -0.01em; }
+    .alldone-s { font-family: var(--mono); font-size: 0.72rem; color: var(--fg3); margin-top: 6px; letter-spacing: 0.12em; text-transform: uppercase; }
+    .err {
+      background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger);
+      border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; text-align: center;
+      font-family: var(--mono); font-size: 0.74rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+    }
+    .foot { padding: 8px 16px 28px; text-align: center; font-family: var(--mono); font-size: 0.7rem; color: var(--fg3); letter-spacing: 0.14em; text-transform: uppercase; }
+
+    /* ── empty state ── */
+    .empty { text-align: center; padding: 40px 20px; color: var(--fg3); }
+    .empty-ico { width: 58px; height: 58px; border-radius: 18px; background: var(--brand-soft); color: var(--brand-text); box-shadow: inset 0 0 0 1px rgba(226,162,0,0.28); display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; }
+    .empty-t { font-weight: 800; font-size: 0.9rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg); }
+    .empty-h { font-size: 0.86rem; color: var(--fg2); margin: 6px auto 16px; max-width: 290px; line-height: 1.5; }
+
+    /* ── create task: collapsible ADD TASK card ── */
+    .add-card { overflow: hidden; margin-bottom: 16px; scroll-margin-top: 84px; }
+    .add-h {
+      width: 100%; min-height: 58px; padding: 0 14px 0 18px; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--surface); color: var(--fg); border: 0;
+      font-family: var(--cond); font-weight: 900; font-size: 0.92rem; letter-spacing: 0.1em; text-transform: uppercase;
+    }
+    .add-h:hover { background: var(--surface2); }
+    .add-h.open { border-bottom: 1px solid var(--edge); background: var(--brand-soft); }
+    .add-chev {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(160deg, var(--brand), var(--brand-2)); color: var(--on-brand); box-shadow: var(--btn-shadow);
+      display: flex; align-items: center; justify-content: center; transition: transform 0.2s;
+    }
+    .add-chev.open { transform: rotate(90deg); }
+    .add-b { padding: 20px; }
+
+    /* ── login ── */
+    .login-wrap { width: 100%; max-width: 380px; position: relative; }
+    .login-brand { text-align: center; margin-bottom: 26px; color: var(--fg); }
+    .login-brand .squig { margin: 10px auto 0; }
+    .login-eyebrow { font-family: var(--mono); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.16em; color: var(--fg3); text-transform: uppercase; }
+    .login-word { font-weight: 900; font-size: 3.1rem; line-height: 1.05; margin-top: 14px; letter-spacing: -0.04em; }
+    .login-word em {
+      font-style: normal; display: inline-block; margin-left: 4px; padding: 0 12px 2px;
+      background: linear-gradient(160deg, var(--brand), var(--brand-2)); color: var(--on-brand);
+      border-radius: 14px; box-shadow: var(--btn-shadow);
+    }
+    .login-id { display: inline-block; margin-top: 14px; padding: 5px 14px; border-radius: 999px; background: var(--surface); color: var(--fg2); border: 1px solid var(--edge); box-shadow: var(--hi), 0 1px 2px rgba(40,30,10,0.08); font-family: var(--mono); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.2em; }
+    .login-ver { font-family: var(--mono); font-size: 0.7rem; font-weight: 600; color: var(--brand-text); letter-spacing: 0.1em; margin-top: 8px; }
+    .login-card { padding: 26px 22px 22px; box-shadow: var(--hi), var(--shadow-lg); }
+
+    /* ── splash: loading / startup failed / crash (saffron in both themes) ── */
+    .splash {
+      min-height: 100vh; padding: 24px;
+      background:
+        radial-gradient(600px 400px at 50% 0%, rgba(255,255,255,0.4), transparent 70%),
+        linear-gradient(160deg, #FFC72C, #FFB000);
+      color: #1d1b17;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    }
+    .splash-in { max-width: 380px; width: 100%; text-align: center; }
+    .splash-word { font-weight: 900; font-size: 2.4rem; letter-spacing: 0.1em; }
+    .splash-sub { font-family: var(--mono); font-size: 0.74rem; font-weight: 600; letter-spacing: 0.2em; color: #5c4300; }
+    .splash-tag { display: inline-block; margin-top: 10px; padding: 4px 12px; border-radius: 999px; background: #B42318; color: #ffffff; font-family: var(--mono); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.14em; }
+    .splash-msg {
+      margin-top: 14px; padding: 12px; text-align: left; word-break: break-word;
+      background: #ffffff; color: #1d1b17; border-radius: 14px;
+      box-shadow: 0 1px 2px rgba(120,80,0,0.2), 0 12px 28px -10px rgba(120,80,0,0.4);
+      font-family: var(--mono); font-size: 0.76rem;
+    }
+    .splash-btn {
+      display: block; width: 100%; min-height: 50px; margin-top: 14px; cursor: pointer;
+      background: #1d1b17; color: #FFC72C; border: 0; border-radius: 14px;
+      box-shadow: 0 8px 18px -8px rgba(0,0,0,0.5);
+      font-family: var(--cond); font-weight: 800; font-size: 0.88rem; letter-spacing: 0.12em; text-transform: uppercase;
+    }
+    .splash-btn.ghost { background: transparent; color: #1d1b17; box-shadow: inset 0 0 0 1.5px rgba(29,27,23,0.5); }
+
+    /* ── toast ── */
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 9999;
+      max-width: 88vw; min-height: 48px; padding: 0 20px; border-radius: 14px;
+      display: flex; align-items: center; gap: 8px; white-space: nowrap; cursor: pointer;
+      background: var(--ink); color: var(--ink-fg);
+      box-shadow: var(--shadow-lg);
+      font-family: var(--cond); font-weight: 700; font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase;
+      animation: toastIn 0.2s ease;
+    }
+    .toast.success { box-shadow: inset 3px 0 0 var(--brand), var(--shadow-lg); }
+    .toast.success span { color: var(--brand); }
+    .toast.error   { background: #B42318; color: #ffffff; }
+
+    /* ═══ v3.1 TYPE SCALE — 4 clear levels ═══
+       L1 page title    · display 800 · big
+       L2 card title    · display 700-800
+       L3 label/button  · body 700 · small tracked caps
+       L4 meta          · body 500-600 · muted, light tracking */
+    .hdr-word, .dr-word, .pg-t, .biz-n, .dept-n, .alldone-t, .login-word, .splash-word, .empty-t { font-family: var(--display); }
+    .hdr-word { font-weight: 800; font-size: 1.02rem; letter-spacing: 0.02em; }
+    .hdr-word, .hdr-id, .hdr-ver { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    /* mobile-first compact header (restored in desktop block) */
+    .hdr { gap: 6px; padding: 10px; }
+    .hdr-brand { padding-left: 42px; }
+    .hdr-brand::before { width: 34px; height: 34px; border-radius: 10px; background-size: 20px 20px, auto; }
+    .hdr-out { padding: 0 10px; font-size: 0.66rem; }
+    .hdr-id   { font-weight: 700; font-size: 0.66rem; letter-spacing: 0.14em; }
+    .hdr-ver  { font-weight: 700; font-size: 0.64rem; letter-spacing: 0.04em; }
+    .pg-head  { padding: 18px 16px 2px; }
+    .pg-t     { font-weight: 800; font-size: 1.75rem; letter-spacing: -0.025em; line-height: 1.05; }
+    .pg-sub   { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.04em; color: var(--fg2); margin-top: 6px; }
+    .sec-l    { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; }
+    .biz-n    { font-weight: 800; font-size: 1.2rem; letter-spacing: -0.01em; }
+    .dept-n   { font-weight: 700; font-size: 1.06rem; letter-spacing: -0.005em; }
+    .dept-s   { font-size: 0.74rem; font-weight: 600; letter-spacing: 0.04em; }
+    .dr-word  { font-weight: 800; }
+    .login-word  { font-weight: 800; letter-spacing: -0.035em; }
+    .splash-word { font-weight: 800; letter-spacing: 0.04em; }
+    .alldone-t   { font-weight: 800; }
+    .empty-t     { font-weight: 800; font-size: 1rem; letter-spacing: 0.02em; }
+    .prog-date, .prog-nums, .alldone-s, .foot, .dr-id, .login-eyebrow, .login-ver, .splash-sub, .toggle-t, .login-id { letter-spacing: 0.06em; }
+    .tt th    { font-size: 0.68rem; letter-spacing: 0.1em; }
+    .tt-time  { font-weight: 700; }
+    .btn-s, .hdr-out, .done-tg, .toast, .dr-item { letter-spacing: 0.05em; }
+    .chip     { letter-spacing: 0.05em; }
+
+    /* staff interface: every character in capitals */
+    .staff-ui, .staff-ui * { text-transform: uppercase !important; }
+
+    @media (min-width: 1025px) {
+      /* v3.0 — PC zoom 10% lower than v2.17 (1.25 → 1.125) */
+      html { zoom: 1.125; }
+      /* zoom also scales 100vh → stop the phantom scroll (100 / 1.125 ≈ 88.9) */
+      #root > div[style*="min-height"], .splash { min-height: 88.88vh !important; }
+
+      .desktop-grid { max-width: 900px; margin: 0 auto; }
+      .hdr          { padding: 10px max(16px, calc((100% - 900px) / 2)); gap: 8px; }
+      .hdr-brand    { padding-left: 50px; }
+      .hdr-brand::before { width: 40px; height: 40px; border-radius: 12px; background-size: 24px 24px, auto; }
+      .hdr-out      { padding: 0 14px; font-size: 0.72rem; }
+      .pg-head      { padding-top: 30px; }
+      .pg-t         { font-size: 2.2rem; }
+      .home         { gap: 14px; padding-top: 24px; }
+      .home-greet   { font-size: 1.6rem; }
+      .prime        { padding: 24px; }
+      .prime-t      { font-size: 1.8rem; }
+      .setup-grid   { grid-template-columns: repeat(4, 1fr); gap: 14px; }
+      .tt .tt-sl    { width: 54px; }
+      .tt .tt-dl    { width: 120px; }
+      .tt .tt-dn    { width: 170px; }
+      .tt td        { padding: 12px 12px; font-size: 0.95rem; }
+      .tt th        { padding: 12px 12px; }
+      .tt tbody tr:hover td { background: var(--surface2); }
+      .tt tbody tr.done:hover td { background: var(--done-bg); }
+    }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+
+// ══════════════════════════════════
+//  FIREBASE CONFIG
+// ══════════════════════════════════
+const firebaseConfig = {
+  apiKey:            "AIzaSyBPPnxufBqatXd9WG1KAUTA2IGeHkXr9Jo",
+  authDomain:        "taskflow-nds.firebaseapp.com",
+  projectId:         "taskflow-nds",
+  storageBucket:     "taskflow-nds.firebasestorage.app",
+  messagingSenderId: "206226157612",
+  appId:             "1:206226157612:web:bc29bb0a5311aa129ee189"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const auth = firebase.auth();
+
+// Ensure anonymous sign-in before any Firestore call
+async function ensureAuth() {
+  if (auth.currentUser) return auth.currentUser;
+  return new Promise((resolve, reject) => {
+    const unsub = auth.onAuthStateChanged(u => {
+      if (u) { unsub(); resolve(u); }
+    });
+    auth.signInAnonymously().catch(err => { unsub(); reject(err); });
+  });
+}
+
+// ══════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════
+const { useState, useEffect, useRef, useCallback } = React;
+
+// v3.1 — shown in header below TASKFLOW NDC1877 + login + print page
+const APP_VERSION = 'v3.1';
+
+const todayStr  = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+};
+const todayDate = () => new Date(todayStr() + 'T00:00:00');
+// v3.1 — display YYYY-MM-DD as DD-MM-YYYY
+const fmtDMY = s => { const p = String(s||'').split('-'); return p.length===3 ? `${p[2]}-${p[1]}-${p[0]}` : String(s||''); };
+
+function taskActiveOnDate(task, dateStr) {
+  if (task.active === false) return false;
+  if (task.repeatType === 'everyday') return task.startDate <= dateStr;
+  if (task.repeatType === 'specific') return (task.specificDates || []).includes(dateStr);
+  if (task.repeatType === 'afterX') {
+    if (!task.startDate || task.startDate > dateStr) return false;
+    const diff = Math.round((new Date(dateStr+'T00:00:00') - new Date(task.startDate+'T00:00:00')) / 86400000);
+    return diff % (parseInt(task.intervalDays) || 1) === 0;
+  }
+  return false;
+}
+const taskActiveToday = t => t.active!==false && taskActiveOnDate(t, todayStr());
+
+function tsToDate(ts) {
+  if (!ts) return null;
+  if (ts.toDate) return ts.toDate();
+  if (ts instanceof Date) return ts;
+  return null;
+}
+function fmtTime(d) {
+  if (!d) return '—';
+  return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+}
+function calcLateMins(deadline, compDate) {
+  if (!compDate || !deadline) return null;
+  const [dh, dm] = deadline.split(':').map(Number);
+  return (compDate.getHours() * 60 + compDate.getMinutes()) - (dh * 60 + dm);
+}
+function fmtLate(mins) {
+  if (mins === null) return null;
+  if (mins <= 0) return 'ON TIME';
+  const h = Math.floor(mins / 60), m = mins % 60;
+  return h > 0 ? `${h}H ${m}M` : `${m}M`;
+}
+
+// v2.11: seeding is now IDEMPOTENT.
+//  - old code used .add() (random doc id) after a check-then-write read →
+//    any race / cache-miss created ANOTHER "admin" row, forever.
+//  - new code writes to a FIXED doc id 'admin'. Even if two boots race,
+//    they hit the same document → impossible to duplicate.
+async function seedAdmin() {
+  try {
+    const snap = await db.collection('users').where('userId','==','admin').limit(1).get();
+    if (!snap.empty) return;                       // any admin row already exists → do nothing
+    const ref = db.collection('users').doc('admin');
+    const doc = await ref.get();
+    if (doc.exists) return;
+    await ref.set({ userId:'admin', password:'Admin786', name:'Admin', role:'admin', createdAt:new Date() });
+  } catch(e) { console.error('[TaskFlow] seedAdmin failed:', e); }
+}
+
+// v2.12: ONE completion per task per day.
+//  Fixed doc id `${taskId}_${date}` + transaction → double taps / two phones
+//  can never create a second row. Returns false if already done.
+async function writeCompletion(task, user) {
+  const date = todayStr();
+  const ref  = db.collection('taskCompletions').doc(`${task.id}_${date}`);
+  return db.runTransaction(async tx => {
+    const snap = await tx.get(ref);
+    if (snap.exists) return false;
+    tx.set(ref, { taskId:task.id, date, completedBy:user.name||user.userId, completedAt:new Date(), photoUploaded:false });
+    return true;
+  });
+}
+
+// ══════════════════════════════════
+//  ERROR BOUNDARY  (v2.10)
+//  Any render crash → recovery screen instead of a white page.
+// ══════════════════════════════════
+class ErrorBoundary extends React.Component {
+  constructor(props) { super(props); this.state = { err:null }; }
+  static getDerivedStateFromError(err) { return { err }; }
+  componentDidCatch(err, info) { console.error('[TaskFlow] CRASH:', err, info); }
+  hardReset() {
+    try {
+      ['tf_user','tf_screen','tf_navData','tf_staff'].forEach(k => localStorage.removeItem(k));
+    } catch {}
+    location.reload();
+  }
+  render() {
+    if (!this.state.err) return this.props.children;
+    return (
+      <div className="splash">
+        <div className="splash-in">
+          <div className="splash-word">TASKFLOW</div>
+          <div className="splash-tag">SOMETHING BROKE</div>
+          <div className="splash-msg">{String(this.state.err && this.state.err.message || this.state.err)}</div>
+          <button className="splash-btn" onClick={()=>location.reload()}>RELOAD APP</button>
+          <button className="splash-btn ghost" onClick={()=>this.hardReset()}>RESET &amp; LOG IN AGAIN</button>
+        </div>
+      </div>
+    );
+  }
+}
+
+// ══════════════════════════════════
+//  ICONS  (v2.16 — one stroke set, inherits text colour)
+// ══════════════════════════════════
+const ICONS = {
+  home:'M3 11l9-7.5L21 11M5.5 9.5V20h13V9.5',
+  building:'M5 21V4l9-1.5V21M14 8h5v13M3 21h18M9 8h1M9 12h1M9 16h1',
+  layers:'M12 3l9 5-9 5-9-5 9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5',
+  user:'M12 12a4 4 0 100-8 4 4 0 000 8zM4.5 21c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5',
+  check:'M5 12.5l4.5 4.5L19 7',
+  checkc:'M12 21a9 9 0 100-18 9 9 0 000 18zM8 12.2l2.9 2.9L16 9.5',
+  chart:'M4 20V11M10 20V4M16 20v-7M21 20H3',
+  clipboard:'M9 4h6v3H9zM7 5.5H5V21h14V5.5h-2M9 12h6M9 16h4',
+  save:'M12 4v11M7.5 11L12 15.5 16.5 11M5 20h14',
+  file:'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6',
+  print:'M7 8V3h10v5M7 17H4v-7h16v7h-3M7 14h10v7H7z',
+  sheet:'M4 4h16v16H4zM4 10h16M4 15h16M10 4v16',
+  menu:'M4 7h16M4 12h16M4 17h16',
+  back:'M15 5l-7 7 7 7',
+  chev:'M9 5l7 7-7 7',
+  sun:'M12 16a4 4 0 100-8 4 4 0 000 8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4',
+  moon:'M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z',
+  plus:'M12 5v14M5 12h14',
+  refresh:'M20 11a8 8 0 10-2.3 5.7M20 4v7h-7',
+  search:'M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4',
+  x:'M6 6l12 12M18 6L6 18',
+  clock:'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2',
+  key:'M8 15a4 4 0 110-8 4 4 0 010 8zM11.5 12H21M18 12v3M21 12v2',
+  phone:'M6 3h3.5l2 5-2.3 1.4a11 11 0 005.4 5.4L16 12.5l5 2V18a3 3 0 01-3 3A16 16 0 013 6a3 3 0 013-3z',
+  eye:'M1.5 12S5 5 12 5s10.5 7 10.5 7-3.5 7-10.5 7S1.5 12 1.5 12zM12 15a3 3 0 100-6 3 3 0 000 6z',
+  eyeoff:'M17.9 17.9A10 10 0 0112 19C5 19 1.5 12 1.5 12a17 17 0 015-5.6M9.9 5.2A9 9 0 0112 5c7 0 10.5 7 10.5 7a17 17 0 01-2.1 3.1M2 2l20 20',
+  calendar:'M4 6h16v14H4zM4 10.5h16M8 3v4M16 3v4',
+};
+function Icon({ n, s=18 }) {
+  return (
+    <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{flexShrink:0}}>
+      <path d={ICONS[n] || ICONS.calendar} />
+    </svg>
+  );
+}
+
+// ══════════════════════════════════
+//  STYLE OBJECTS  (CSS vars for theme)
+// ══════════════════════════════════
+const S = {
+  input: {
+    width:'100%', minHeight:'46px', padding:'11px 14px',
+    border:'1px solid var(--field)', borderRadius:'12px', boxShadow:'inset 0 1px 2px rgba(40,30,10,0.05)',
+    fontSize:'0.95rem', color:'var(--fg)',
+    background:'var(--input-bg)', transition:'border 0.2s, box-shadow 0.2s'
+  },
+  label: {
+    display:'block', fontFamily:'var(--cond)',
+    fontSize:'0.72rem', fontWeight:'700',
+    color:'var(--fg2)', marginBottom:'7px',
+    textTransform:'uppercase', letterSpacing:'1px'
+  },
+  btnPrimary: {
+    background:'linear-gradient(160deg, var(--brand), var(--brand-2))', color:'var(--on-brand)', border:'1px solid var(--brand-edge)', boxShadow:'var(--btn-shadow)',
+    minHeight:'48px', padding:'12px 20px', borderRadius:'12px', cursor:'pointer',
+    fontFamily:'var(--cond)', fontWeight:'800',
+    fontSize:'0.9rem', letterSpacing:'1.5px', textTransform:'uppercase', transition:'opacity 0.15s'
+  },
+  btnAmber: {
+    background:'linear-gradient(160deg, var(--brand), var(--brand-2))', color:'var(--on-brand)', border:'1px solid var(--brand-edge)', boxShadow:'var(--btn-shadow)',
+    minHeight:'48px', padding:'12px 20px', borderRadius:'12px', cursor:'pointer',
+    fontFamily:'var(--cond)', fontWeight:'800',
+    fontSize:'0.9rem', letterSpacing:'1.5px', textTransform:'uppercase'
+  },
+  btnGhost: {
+    background:'transparent', color:'var(--fg)',
+    border:'1px solid var(--field)', minHeight:'48px', padding:'11px 20px',
+    borderRadius:'12px', cursor:'pointer',
+    fontFamily:'var(--cond)', fontWeight:'800',
+    fontSize:'0.9rem', letterSpacing:'1.5px', textTransform:'uppercase'
+  },
+  btnSmall: {
+    minHeight:'44px', padding:'0 14px', borderRadius:'10px', border:'1px solid var(--edge)',
+    background:'var(--surface)', color:'var(--fg)', boxShadow:'var(--hi), 0 1px 2px rgba(40,30,10,0.06)',
+    cursor:'pointer', fontSize:'0.74rem', fontWeight:'800',
+    fontFamily:'var(--cond)',
+    letterSpacing:'0.8px', textTransform:'uppercase'
+  },
+  th: {
+    padding:'11px 12px', fontFamily:'var(--cond)',
+    fontSize:'0.72rem', fontWeight:'800', letterSpacing:'1.2px',
+    textTransform:'uppercase', textAlign:'left', whiteSpace:'nowrap'
+  },
+  td: {
+    padding:'12px', fontSize:'0.86rem',
+    verticalAlign:'middle', borderBottom:'1px solid var(--line)'
+  },
+  page:    { minHeight:'100vh', background:'var(--bg)' },
+  section: { padding:'16px' },
+};
+
+// ══════════════════════════════════
+//  MICRO-COMPONENTS
+// ══════════════════════════════════
+function Input({ label, hint, prefix, ...props }) {
+  return (
+    <div style={{marginBottom:'14px'}}>
+      {label && <label style={S.label}>{label}</label>}
+      <div style={{position:'relative'}}>
+        {prefix && <span style={{position:'absolute',left:'13px',top:'50%',transform:'translateY(-50%)',fontSize:'0.9rem',color:'var(--fg3)',pointerEvents:'none',display:'flex',alignItems:'center'}}>{prefix}</span>}
+        <input style={{...S.input, paddingLeft:prefix?'36px':'14px'}} {...props} />
+      </div>
+      {hint && <div style={{fontSize:'0.7rem',color:'var(--fg3)',marginTop:'4px',fontFamily:'var(--mono)'}}>{hint}</div>}
+    </div>
+  );
+}
+
+function Select({ label, hint, children, ...props }) {
+  return (
+    <div style={{marginBottom:'14px'}}>
+      {label && <label style={S.label}>{label}</label>}
+      <select style={{
+        ...S.input, cursor:'pointer', appearance:'none',
+        backgroundImage:"url(\"data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%23999999' stroke-width='2.2' d='m6 8 4 4 4-4'/%3E%3C/svg%3E\")",
+        backgroundRepeat:'no-repeat', backgroundPosition:'right 12px center',
+        backgroundSize:'16px', paddingRight:'36px'
+      }} {...props}>
+        {children}
+      </select>
+      {hint && <div style={{fontSize:'0.7rem',color:'var(--fg3)',marginTop:'4px',fontFamily:'var(--mono)'}}>{hint}</div>}
+    </div>
+  );
+}
+
+function AdminHeader({ title, subtitle, onBack, onLogout, isDark, onToggleDark, navigate, currentScreen, hideTitle }) {
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  const menuItems = [
+    { icon:'home',      label:'HOME',              screen:'adminDash' },
+    { icon:'building',  label:'CREATE BUSINESS',   screen:'createBusiness' },
+    { icon:'layers',    label:'CREATE DEPARTMENT', screen:'createDepartment' },
+    { icon:'user',      label:'CREATE USER',       screen:'createUser' },
+    { icon:'checkc',    label:'CREATE TASK',       screen:'createTask' },
+    { icon:'chart',     label:'MANAGE BUSINESS',   screen:'manageBusiness' },
+    { icon:'clipboard', label:'REPORTS',           screen:'reports' },
+  ];
+
+  const go = (screen) => { setDrawerOpen(false); navigate && navigate(screen); };
+
+  return (
+    <>
+      <div className="hdr">
+        {navigate && (
+          <button className="ib" onClick={()=>setDrawerOpen(true)} title="Menu" aria-label="Menu"><Icon n="menu" /></button>
+        )}
+        {onBack && (
+          <button className="ib" onClick={onBack} title="Back" aria-label="Back"><Icon n="back" /></button>
+        )}
+        <div className="hdr-brand">
+          <div className="hdr-word">TASKFLOW</div>
+          <div className="hdr-id">NDC1877</div>
+          <div className="hdr-ver">{APP_VERSION}</div>
+        </div>
+        {onToggleDark !== undefined && (
+          <button className="ib" onClick={onToggleDark} title="Toggle theme" aria-label="Toggle theme"><Icon n={isDark ? 'sun' : 'moon'} /></button>
+        )}
+        {onLogout && (
+          <button className="hdr-out" onClick={onLogout}>LOG OUT</button>
+        )}
+      </div>
+
+      {!hideTitle && (
+        <div className="pg-head desktop-grid">
+          <h1 className="pg-t">{title}</h1>
+          <Squiggle />
+          {subtitle && <div className="pg-sub">{subtitle}</div>}
+        </div>
+      )}
+
+      {/* ── SIDE DRAWER ── */}
+      {navigate && (
+        <>
+          <div className={'scrim' + (drawerOpen ? ' open' : '')} onClick={()=>setDrawerOpen(false)} />
+          <div className={'drawer' + (drawerOpen ? ' open' : '')}>
+            <div className="dr-top">
+              <div>
+                <div className="dr-word">Task<em>Flow</em></div>
+                <div className="dr-id">NDS1877 · {APP_VERSION}</div>
+              </div>
+              <button className="ib" onClick={()=>setDrawerOpen(false)} title="Close" aria-label="Close"><Icon n="x" s={18} /></button>
+            </div>
+            <div style={{padding:'8px 0', flex:1}}>
+              {menuItems.map(item => (
+                <div key={item.screen} className={'dr-item' + (currentScreen===item.screen ? ' on' : '')} onClick={()=>go(item.screen)}>
+                  <Icon n={item.icon} s={20} />
+                  <span>{item.label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </>
+      )}
+    </>
+  );
+}
+
+// v2.17 — hand-drawn underline for page titles
+function Squiggle({ w=130 }) {
+  return (
+    <svg className="squig" width={w} height="12" viewBox="0 0 130 12" aria-hidden="true">
+      <path d="M3 7c7-5 13 3 20-1s13-5 20-1 13 4 20 0 13-5 20-1 13 4 20 0 13-4 24-1" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function EmptyState({ icon, text, hint, action }) {
+  return (
+    <div className="empty">
+      <div className="empty-ico"><Icon n={icon || 'calendar'} s={26} /></div>
+      <div className="empty-t">{text}</div>
+      {hint && <div className="empty-h">{hint}</div>}
+      {action}
+    </div>
+  );
+}
+
+function Toast({ msg, type, onClose }) {
+  useEffect(() => { if (msg) { const t = setTimeout(onClose, 3000); return () => clearTimeout(t); } }, [msg]);
+  if (!msg) return null;
+  const icons = { success:'✓', error:'✕', info:'i' };
+  const kind  = icons[type] ? type : 'info';
+  return (
+    <div onClick={onClose} className={'toast ' + kind} role="status">
+      <span style={{opacity:0.85}}>{icons[kind]}</span> {msg}
+    </div>
+  );
+}
+
+function ToggleSwitch({ checked, onChange, label, description, color='var(--ok-text)' }) {
+  return (
+    <div onClick={onChange} style={{
+      display:'flex', alignItems:'center', gap:'12px', marginBottom:'14px',
+      padding:'12px 14px',
+      background:'var(--surface2)',
+      borderRadius:'12px', border:`1.5px solid ${checked ? color : 'var(--border)'}`,
+      cursor:'pointer', transition:'all 0.2s'
+    }}>
+      <div style={{
+        width:'40px', height:'23px',
+        background: checked ? color : 'var(--border)',
+        borderRadius:'12px', position:'relative', flexShrink:0, transition:'background 0.2s'
+      }}>
+        <div style={{
+          position:'absolute', top:'3px',
+          left: checked ? '20px' : '3px',
+          width:'17px', height:'17px',
+          background:'white', borderRadius:'50%',
+          boxShadow:'0 1px 4px rgba(0,0,0,0.3)', transition:'left 0.2s'
+        }}/>
+      </div>
+      <div>
+        <div style={{fontFamily:'var(--cond)', fontWeight:'700', fontSize:'0.88rem', letterSpacing:'0.8px', textTransform:'uppercase', color: checked ? color : 'var(--fg)'}}>{label}</div>
+        {description && <div style={{fontSize:'0.74rem', color:'var(--fg2)', marginTop:'1px'}}>{description}</div>}
+      </div>
+    </div>
+  );
+}
+
+function SectionHeader({ label, count, action }) {
+  return (
+    <div className="sec-h">
+      <div className="sec-l">{label}</div>
+      <div className="sec-r">
+        {count !== undefined && <span className="chip" style={{background:'var(--surface2)', color:'var(--fg2)'}}>{count}</span>}
+        {action}
+      </div>
+    </div>
+  );
+}
+
+function CrudList({ items, onEdit, onDelete, renderItem }) {
+  if (!items.length) return <EmptyState icon="plus" text="No records yet" hint="Use the form above to add the first one." />;
+  return (
+    <div style={{display:'flex', flexDirection:'column', gap:'8px'}}>
+      {items.map(item => (
+        <div key={item.id} className="card fade-in" style={{padding:'14px 16px', display:'flex', justifyContent:'space-between', alignItems:'center'}}>
+          <div style={{flex:1, minWidth:0}}>{renderItem(item)}</div>
+          <div style={{display:'flex', gap:'6px', marginLeft:'12px', flexShrink:0}}>
+            <button onClick={() => onEdit(item)} style={S.btnSmall}>EDIT</button>
+            <button onClick={() => onDelete(item)} style={{...S.btnSmall, background:'var(--danger-bg)', color:'var(--danger)', borderColor:'var(--danger)'}}>DEL</button>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// v3.1 — list panel that slides in from the right (Create Task / Create User)
+function SidePanel({ open, onClose, title, count, children }) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = e => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
+  }, [open]);
+  return (
+    <>
+      <div className={'scrim' + (open ? ' open' : '')} onClick={onClose} />
+      <aside className={'sp' + (open ? ' open' : '')} aria-hidden={!open}>
+        <div className="sp-h">
+          <div className="sp-t">{title}{count !== undefined && <span className="chip chip-y">{count}</span>}</div>
+          <button className="ib" onClick={onClose} title="Close" aria-label="Close"><Icon n="x" s={18} /></button>
+        </div>
+        <div className="sp-b">{open && children}</div>
+      </aside>
+    </>
+  );
+}
+
+function FormCard({ children, style }) {
+  return <div className="card" style={{padding:'20px', marginBottom:'16px', ...style}}>{children}</div>;
+}
+
+function Divider({ label }) {
+  return (
+    <div style={{display:'flex', alignItems:'center', gap:'10px', margin:'8px 0 16px'}}>
+      <div style={{flex:1, height:'2px', background:'var(--line)'}}/>
+      {label && <div style={{fontFamily:'var(--mono)', fontSize:'0.72rem', color:'var(--fg3)', letterSpacing:'2px', textTransform:'uppercase', whiteSpace:'nowrap'}}>{label}</div>}
+      <div style={{flex:1, height:'2px', background:'var(--line)'}}/>
+    </div>
+  );
+}
+
+// ══════════════════════════════════
+//  TASK UI  (v2.16 — shared by STAFF + MANAGE BUSINESS)
+//  One thing bold (NEXT task), one thing coloured (status), rest muted.
+// ══════════════════════════════════
+function Ring({ done, total, size=56 }) {
+  const r = (size - 8) / 2, c = 2 * Math.PI * r, p = total ? done / total : 0, mid = size / 2;
+  return (
+    <svg className="ring" width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={`${done} of ${total} done`}>
+      <circle cx={mid} cy={mid} r={r} fill="none" stroke="var(--ring-track)" strokeWidth="5" />
+      <circle cx={mid} cy={mid} r={r} fill="none"
+        stroke={total && done===total ? 'var(--ring-ok)' : 'var(--ring-fill)'}
+        strokeWidth="5" strokeLinecap="round"
+        strokeDasharray={c} strokeDashoffset={c * (1 - p)}
+        transform={`rotate(-90 ${mid} ${mid})`} style={{transition:'stroke-dashoffset 0.6s ease'}} />
+      <text x="50%" y="50%" textAnchor="middle" dominantBaseline="central" className="ring-t">{done}/{total}</text>
+    </svg>
+  );
+}
+
+function AllDone() {
+  return (
+    <div className="card slide-up alldone">
+      <div className="alldone-ico"><Icon n="check" s={30} /></div>
+      <div className="alldone-t">ALL DONE!</div>
+      <div className="alldone-s">All tasks completed for today</div>
+    </div>
+  );
+}
+
+// v2.17 — ONE table, every row same size: SL | TASK | DEADLINE | DONE.
+//  SL = position in the full rank list (stable when done rows are hidden).
+function TaskTable({ all, completions, busyId, onDone, showDone }) {
+  const rows = all.filter(t => showDone || !completions[t.id]);
+  if (!rows.length) return null;
+  const now = new Date();
+  return (
+    <div className="card tt-wrap fade-in">
+      <table className="tt">
+        <thead>
+          <tr><th className="tt-sl">SL</th><th>TASK</th><th className="tt-dl">DEADLINE</th><th className="tt-dn">DONE</th></tr>
+        </thead>
+        <tbody>
+          {rows.map(t => {
+            const c      = completions[t.id];
+            const late   = c ? null : calcLateMins(t.deadline, now);
+            const isLate = late !== null && late > 0;
+            return (
+              <tr key={t.id} className={c ? 'done' : ''}>
+                <td className="tt-sl">{all.indexOf(t)+1}</td>
+                <td className="tt-name">{t.name}</td>
+                <td className={'tt-dl' + (isLate ? ' late' : '')}>
+                  <div className="tt-time">{t.deadline || '—'}</div>
+                  {isLate && <div className="tt-late">LATE {fmtLate(late)}</div>}
+                </td>
+                <td className="tt-dn">
+                  {c ? (
+                    <div className="tt-by">
+                      <span className="tt-ok">✓ DONE</span>
+                      <span>{c.completedBy || '—'} · {fmtTime(tsToDate(c.completedAt))}</span>
+                    </div>
+                  ) : (
+                    <button className="btn-done" onClick={()=>onDone(t)} disabled={busyId===t.id}>
+                      {busyId===t.id ? '⟳' : 'DONE ✓'}
+                    </button>
+                  )}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+// COMPLETED TODAY toggle — shows / hides done rows inside the table (in rank place)
+function DoneToggle({ count, open, onToggle }) {
+  if (!count) return null;
+  return (
+    <button className="done-tg" onClick={onToggle} aria-expanded={open}>
+      <span>COMPLETED TODAY</span>
+      <span className="chip chip-y">{count}</span>
+      <span className="toggle-t">{open ? '▲ HIDE' : '▼ SHOW'}</span>
+    </button>
+  );
+}
+
+function TaskBoard({ all, completions, busyId, onDone, showDone, onToggleDone }) {
+  const doneCount = all.filter(t => completions[t.id]).length;
+  return (
+    <>
+      {doneCount === all.length && <AllDone />}
+      <TaskTable all={all} completions={completions} busyId={busyId} onDone={onDone} showDone={showDone} />
+      <DoneToggle count={doneCount} open={showDone} onToggle={onToggleDone} />
+    </>
+  );
+}
+
+// ══════════════════════════════════
+//  QUICK ADD MODAL
+// ══════════════════════════════════
+function QuickAddModal({ ctx, onClose }) {
+  const { businesses, departments, refreshData, showToast } = ctx;
+  const blank = { name:'', businessId:'', departmentId:'', rank:'1', deadline:'09:00', repeatType:'everyday', startDate:todayStr(), specificDates:[], intervalDays:1, active:true };
+  const [form, setForm] = useState(blank);
+  const [saving, setSaving] = useState(false);
+  const nameRef = useRef();
+
+  useEffect(() => { setTimeout(() => nameRef.current?.focus(), 120); }, []);
+
+  const filteredDepts = departments.filter(d => d.businessId === form.businessId);
+
+  const save = async () => {
+    if (!form.name.trim() || !form.businessId || !form.departmentId) {
+      showToast('Name · Business · Dept required', 'error'); return;
+    }
+    setSaving(true);
+    try {
+      await db.collection('tasks').add({ ...form, name:form.name.trim().toUpperCase(), createdAt:new Date(), updatedAt:new Date() });
+      await refreshData();
+      showToast('Task created!', 'success');
+      onClose();
+    } catch(e) { showToast('Error', 'error'); }
+    setSaving(false);
+  };
+
+
+
+  const REPEATS = [
+    { v:'everyday', l:'EVERY DAY' },
+    { v:'specific', l:'SPECIFIC'  },
+    { v:'afterX',   l:'EVERY X DAYS' },
+  ];
+
+  return (
+    <div style={{
+      position:'fixed', inset:0, zIndex:500,
+      background:'rgba(0,0,0,0.65)', backdropFilter:'blur(4px)',
+      display:'flex', alignItems:'flex-end', justifyContent:'center'
+    }} onClick={e => e.target===e.currentTarget && onClose()}>
+      <div style={{
+        background:'var(--surface)', width:'100%', maxWidth:'600px',
+        borderRadius:'22px 22px 0 0', border:'1px solid var(--edge)', borderBottom:'0', boxShadow:'var(--shadow-lg)',
+        animation:'sheetUp 0.3s ease', maxHeight:'92vh', overflowY:'auto'
+      }}>
+        {/* Handle */}
+        <div style={{padding:'14px', display:'flex', justifyContent:'center', flexShrink:0}}>
+          <div style={{width:'40px', height:'4px', background:'var(--border)', borderRadius:'2px'}}/>
+        </div>
+        <div style={{padding:'0 20px 36px'}}>
+          <div style={{display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'20px'}}>
+            <div style={{fontFamily:'var(--cond)', fontWeight:'900', fontSize:'1.3rem', letterSpacing:'3px', color:'var(--fg)'}}>
+              ✚ QUICK ADD TASK
+            </div>
+            <button onClick={onClose} style={{background:'var(--surface2)', border:'none', color:'var(--fg3)', width:'44px', height:'44px', borderRadius:'50%', cursor:'pointer', fontSize:'1.3rem'}}>×</button>
+          </div>
+
+          {/* Task Name — big */}
+          <div style={{marginBottom:'16px'}}>
+            <input
+              ref={nameRef}
+              value={form.name}
+              onChange={e => setForm({...form, name:e.target.value.toUpperCase()})}
+              placeholder="TASK NAME..."
+              onKeyDown={e => e.key==='Enter' && save()}
+              style={{
+                ...S.input,
+                fontSize:'1.1rem', fontWeight:'700',
+                fontFamily:'var(--cond)',
+                letterSpacing:'1px', padding:'14px 16px',
+                border:'2px solid var(--border)'
+              }}
+            />
+          </div>
+
+          {/* Business + Dept */}
+          <div style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:'10px', marginBottom:'4px'}}>
+            <Select value={form.businessId} onChange={e => setForm({...form, businessId:e.target.value, departmentId:''})}>
+              <option value="">Business…</option>
+              {businesses.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
+            </Select>
+            <Select value={form.departmentId} onChange={e => setForm({...form, departmentId:e.target.value})}>
+              <option value="">Department…</option>
+              {filteredDepts.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
+            </Select>
+          </div>
+
+          {/* Deadline + Rank */}
+          <div style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:'12px', marginBottom:'16px'}}>
+            <div>
+              <label style={S.label}>Deadline</label>
+              <input type="time" value={form.deadline} onChange={e => setForm({...form, deadline:e.target.value})} style={S.input} />
+            </div>
+            <Input label="Rank #" type="number" min="1" value={form.rank} onChange={e=>setForm({...form,rank:e.target.value})} hint="1 = shown first" prefix="#" />
+          </div>
+
+          {/* Repeat */}
+          <div style={{marginBottom:'14px'}}>
+            <label style={S.label}>Repeat</label>
+            <div style={{display:'flex', gap:'6px'}}>
+              {REPEATS.map(r => (
+                <div key={r.v} onClick={() => setForm({...form, repeatType:r.v})} style={{
+                  flex:1, padding:'9px 4px', textAlign:'center', borderRadius:'8px', cursor:'pointer',
+                  background: form.repeatType===r.v ? 'var(--btn-bg)' : 'var(--surface2)',
+                  color: form.repeatType===r.v ? 'var(--btn-fg)' : 'var(--fg2)',
+                  fontFamily:'var(--cond)', fontWeight:'700',
+                  fontSize:'0.72rem', letterSpacing:'0.5px',
+                  border:`1.5px solid ${form.repeatType===r.v ? 'var(--btn-bg)' : 'var(--border)'}`,
+                }}>{r.l}</div>
+              ))}
+            </div>
+          </div>
+
+          {(form.repeatType==='everyday' || form.repeatType==='afterX') && (
+            <div style={{display:'grid', gridTemplateColumns:form.repeatType==='afterX'?'1fr 1fr':'1fr', gap:'0 12px'}}>
+              {form.repeatType==='afterX' && (
+                <Input label="Every X Days" type="number" min="1" value={form.intervalDays} onChange={e=>setForm({...form,intervalDays:parseInt(e.target.value)||1})} />
+              )}
+              <Input label="Start Date" type="date" value={form.startDate} onChange={e=>setForm({...form,startDate:e.target.value})} />
+            </div>
+          )}
+          {form.repeatType==='specific' && (
+            <div style={{padding:'10px 14px', background:'var(--surface2)', borderRadius:'9px', border:'1.5px solid var(--border)', marginBottom:'14px'}}>
+              <div style={{fontFamily:'var(--mono)', fontSize:'0.72rem', color:'var(--fg3)'}}>
+                For specific dates, use the full TASK form from the dashboard.
+              </div>
+            </div>
+          )}
+
+          <button onClick={save} disabled={saving} style={{...S.btnAmber, width:'100%', padding:'15px', fontSize:'1rem', letterSpacing:'2px', marginTop:'4px'}}>
+            {saving ? 'SAVING...' : 'CREATE TASK →'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ══════════════════════════════════
+//  MAIN APP
+// ══════════════════════════════════
+function App() {
+  const [currentUser, setCurrentUser] = useState(() => {
+    try { const raw = localStorage.getItem('tf_user'); return raw ? JSON.parse(raw) : null; } catch { return null; }
+  });
+  // v2.10 — screen is derived FROM the stored user, never trusted on its own.
+  // Prevents the stale-tf_screen white-screen crash (staff screen with no user).
+  const [screen, setScreen]           = useState(() => {
+    try {
+      const raw = localStorage.getItem('tf_user');
+      const u   = raw ? JSON.parse(raw) : null;
+      if (!u || !u.id || !u.role) return 'login';
+      if (u.role === 'staff') return 'staff';
+      const ADMIN_SCREENS = ['adminDash','createBusiness','createDepartment','createUser','createTask','manageBusiness','reports'];
+      const s = localStorage.getItem('tf_screen');
+      return ADMIN_SCREENS.includes(s) ? s : 'adminDash';
+    } catch { return 'login'; }
+  });
+  const [navData, setNavData]         = useState(() => {
+    try { const raw = localStorage.getItem('tf_navData'); return raw ? JSON.parse(raw) : null; } catch { return null; }
+  });
+  const [businesses, setBusinesses]   = useState([]);
+  const [departments, setDepartments] = useState([]);
+  const [users, setUsers]             = useState([]);
+  const [tasks, setTasks]             = useState([]);
+  const [loading, setLoading]         = useState(true);
+  const [bootError, setBootError]     = useState('');
+  const [toast, setToast]             = useState({ msg:'', type:'info' });
+  const [isDark, setIsDark]           = useState(() => localStorage.getItem('tf_theme') === 'dark');
+  const [today, setToday]             = useState(todayStr());
+
+  // Midnight rollover + tab-focus recheck so tasks refresh at 00:00 and
+  // after the tab comes back from background (mobile throttling safety).
+  useEffect(() => {
+    let timer;
+    const syncToday = () => {
+      const cur = todayStr();
+      setToday(prev => prev !== cur ? cur : prev);
+    };
+    const scheduleMidnight = () => {
+      const now = new Date();
+      const next = new Date(now.getFullYear(), now.getMonth(), now.getDate()+1, 0, 0, 5);
+      timer = setTimeout(() => { syncToday(); scheduleMidnight(); }, next - now);
+    };
+    scheduleMidnight();
+    const onVis = () => { if (!document.hidden) syncToday(); };
+    document.addEventListener('visibilitychange', onVis);
+    window.addEventListener('focus', onVis);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVis);
+      window.removeEventListener('focus', onVis);
+    };
+  }, []);
+
+  const toggleTheme = () => setIsDark(v => {
+    const next = !v;
+    localStorage.setItem('tf_theme', next ? 'dark' : 'light');
+    return next;
+  });
+
+  useEffect(() => {
+    if (isDark) document.documentElement.setAttribute('data-dark','');
+    else         document.documentElement.removeAttribute('data-dark');
+  }, [isDark]);
+
+  const showToast = (msg, type='info') => setToast({ msg, type });
+  const hideToast = () => setToast({ msg:'', type:'info' });
+
+  const refreshData = useCallback(async () => {
+    try {
+      const [bS, dS, uS, tS] = await Promise.all([
+        db.collection('businesses').get(),
+        db.collection('departments').get(),
+        db.collection('users').get(),
+        db.collection('tasks').get(),
+      ]);
+      setBusinesses(bS.docs.map(d => ({ id:d.id, ...d.data() })));
+      setDepartments(dS.docs.map(d => ({ id:d.id, ...d.data() })));
+      setUsers(uS.docs.map(d => ({ id:d.id, ...d.data() })));
+      setTasks(tS.docs.map(d => ({ id:d.id, ...d.data() })));
+      setBootError('');
+      return true;
+    } catch(e) {
+      console.error('[TaskFlow] refreshData failed:', e);
+      setToast({ msg:'DATA LOAD FAILED — CHECK CONNECTION', type:'error' });
+      return false;
+    }
+  }, []);
+
+  const boot = useCallback(() => {
+    setLoading(true); setBootError('');
+    ensureAuth()
+      .then(() => seedAdmin())
+      .then(() => refreshData())
+      .then(ok => {
+        if (!ok) setBootError('Could not load data from Firestore. Check your internet connection, then retry.');
+        setLoading(false);
+      })
+      .catch(e => {
+        console.error('[TaskFlow] boot failed:', e);
+        setBootError((e && e.message) || 'Unknown startup error');
+        setLoading(false);
+      });
+  }, [refreshData]);
+
+  useEffect(() => { boot(); }, []);
+
+  const navigate = (s, data=null) => {
+    setScreen(s); setNavData(data);
+    try {
+      localStorage.setItem('tf_screen', s);
+      if (data) localStorage.setItem('tf_navData', JSON.stringify(data));
+      else      localStorage.removeItem('tf_navData');
+    } catch {}
+  };
+  const logout = () => {
+    try {
+      localStorage.removeItem('tf_user');
+      localStorage.removeItem('tf_screen');
+      localStorage.removeItem('tf_navData');
+      localStorage.removeItem('tf_staff');
+    } catch {}
+    setCurrentUser(null); setScreen('login'); setNavData(null);
+  };
+
+  if (loading) {
+    return (
+      <div className="splash">
+        <div className="splash-word">TASKFLOW</div>
+        <div className="splash-sub pulse">INITIALISING...</div>
+      </div>
+    );
+  }
+
+  // v2.10 — startup failure is now visible instead of a silent empty app
+  if (bootError) {
+    return (
+      <div className="splash">
+        <div className="splash-in">
+          <div className="splash-word">TASKFLOW</div>
+          <div className="splash-tag">STARTUP FAILED</div>
+          <div className="splash-msg">{bootError}</div>
+          <button className="splash-btn" onClick={boot}>RETRY</button>
+        </div>
+      </div>
+    );
+  }
+
+  // v2.10 — never render a logged-in screen without a user (white-screen guard)
+  const safeScreen = (screen !== 'login' && !currentUser) ? 'login' : screen;
+
+  const ctx = { currentUser, businesses, departments, users, tasks, navigate, refreshData, logout, showToast, navData, isDark, toggleTheme, today };
+
+  const screens = {
+    login:            <LoginScreen ctx={ctx} setCurrentUser={setCurrentUser} setScreen={setScreen} />,
+    adminDash:        <AdminDashboard ctx={ctx} />,
+    createBusiness:   <CreateBusiness ctx={ctx} />,
+    createDepartment: <CreateDepartment ctx={ctx} />,
+    createUser:       <CreateUser ctx={ctx} />,
+    createTask:       <CreateTask ctx={ctx} />,
+    manageBusiness:   <ManageBusiness ctx={ctx} />,
+    reports:          <Reports ctx={ctx} />,
+    staff:            <StaffDashboard ctx={ctx} />,
+  };
+
+  return (
+    <>
+      {screens[safeScreen] || screens.login}
+      <Toast msg={toast.msg} type={toast.type} onClose={hideToast} />
+    </>
+  );
+}
+
+// ══════════════════════════════════
+//  LOGIN
+// ══════════════════════════════════
+function LoginScreen({ ctx, setCurrentUser, setScreen }) {
+  const [userId, setUserId]     = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError]       = useState('');
+  const [loading, setLoading]   = useState(false);
+  const [showPw, setShowPw]     = useState(false);
+  const pwRef = useRef();
+
+  const login = async () => {
+    if (!userId.trim() || !password) { setError('Enter User ID and Password'); return; }
+    setLoading(true); setError('');
+    try {
+      const snap = await db.collection('users')
+        .where('userId','==',userId.trim().toLowerCase())
+        .where('password','==',password)
+        .get();
+      if (snap.empty) { setError('Invalid credentials'); setLoading(false); return; }
+      // v2.11: if legacy duplicate rows exist for this userId, always sign in as the
+      // OLDEST one (the original). Keeps the session stable while duplicates are cleared.
+      const ms = v => { try { return v && v.toDate ? v.toDate().getTime() : new Date(v||0).getTime(); } catch { return 0; } };
+      const docs = snap.docs.slice().sort((a,b) => ms(a.data().createdAt) - ms(b.data().createdAt));
+      const user = { id:docs[0].id, ...docs[0].data() };
+      if (user.disabled) { setError('Account disabled. Contact admin.'); setLoading(false); return; }
+      setCurrentUser(user);
+      try { localStorage.setItem('tf_user', JSON.stringify(user)); } catch {}
+      const dest = user.role === 'staff' ? 'staff' : 'adminDash';
+      setScreen(dest);
+      try { localStorage.setItem('tf_screen', dest); localStorage.removeItem('tf_navData'); } catch {}
+    } catch(e) { setError('Connection error. Check Firebase config.'); }
+    setLoading(false);
+  };
+
+  const iStyle = { ...S.input, fontSize:'1rem' };
+
+  return (
+    <div className="pattern" style={{minHeight:'100vh', display:'flex', alignItems:'center', justifyContent:'center', padding:'20px', position:'relative', overflow:'hidden'}}>
+      <div className="login-wrap">
+        <div className="login-brand">
+          <div className="login-eyebrow">Narayandas Sweets &amp; Bites</div>
+          <div className="login-word">Task<em>Flow</em></div>
+          <Squiggle w={150} />
+          <div className="login-id">NDC1877</div>
+          <div className="login-ver">{APP_VERSION}</div>
+        </div>
+        <div className="card login-card">
+          <div style={{marginBottom:'16px'}}>
+            <label style={S.label}>USER ID</label>
+            <input value={userId} onChange={e=>setUserId(e.target.value)} onKeyDown={e=>e.key==='Enter'&&pwRef.current.focus()} placeholder="enter user id" autoCapitalize="none" style={iStyle} />
+          </div>
+          <div style={{marginBottom:'12px'}}>
+            <label style={S.label}>PASSWORD</label>
+            <div style={{position:'relative'}}>
+              <input ref={pwRef} type={showPw?'text':'password'} value={password} onChange={e=>setPassword(e.target.value)} onKeyDown={e=>e.key==='Enter'&&login()} placeholder="••••••••" style={{...iStyle, paddingRight:'46px'}} />
+              <button onClick={()=>setShowPw(v=>!v)} tabIndex={-1} aria-label={showPw?'Hide password':'Show password'} style={{position:'absolute',right:'10px',top:'50%',transform:'translateY(-50%)',background:'none',border:'none',color:'var(--fg3)',cursor:'pointer',display:'flex',alignItems:'center',padding:'6px'}}>
+                <Icon n={showPw?'eyeoff':'eye'} s={18} />
+              </button>
+            </div>
+          </div>
+          {error && <div className="err" style={{textAlign:'left', textTransform:'none', fontSize:'0.76rem'}}>{error}</div>}
+          <button onClick={login} disabled={loading} style={{...S.btnAmber, width:'100%', padding:'15px', fontSize:'1.02rem', letterSpacing:'3px', marginTop:'4px', opacity:loading?0.7:1}}>
+            {loading ? 'LOGGING IN...' : 'LOGIN →'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ══════════════════════════════════
+//  ADMIN DASHBOARD
+// ══════════════════════════════════
+function AdminDashboard({ ctx }) {
+  const { currentUser, navigate, logout, tasks, departments, businesses, users, isDark, toggleTheme } = ctx;
+
+  const todayTasks = tasks.filter(taskActiveToday);
+  const dateStr    = new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).toUpperCase();
+  const hr         = new Date().getHours();
+  const hi         = hr < 12 ? 'GOOD MORNING' : hr < 17 ? 'GOOD AFTERNOON' : 'GOOD EVENING';
+  const staffN     = (users||[]).filter(u => u.role==='staff').length;
+
+  // v3.1 — counts live inside the create tiles (stat cards removed)
+  const setup = [
+    { icon:'building', label:'CREATE BUSINESS', screen:'createBusiness',   n:businesses.length,  sub:'TOTAL' },
+    { icon:'layers',   label:'CREATE DEPT.',    screen:'createDepartment', n:departments.length, sub:'TOTAL' },
+    { icon:'user',     label:'CREATE USER',     screen:'createUser',       n:staffN,             sub:'STAFF' },
+    { icon:'checkc',   label:'CREATE TASK',     screen:'createTask',       n:tasks.length,       sub:`${todayTasks.length} TODAY` },
+  ];
+
+  return (
+    <div style={S.page}>
+      <AdminHeader title="TASKFLOW NDC1877" hideTitle onLogout={logout} isDark={isDark} onToggleDark={toggleTheme} navigate={navigate} currentScreen="adminDash" />
+      <div style={S.section} className="desktop-grid home">
+
+        {/* Greeting — one compact line */}
+        <div className="home-hi">
+          <div className="home-greet"><span>{hi},</span> {currentUser?.name || 'Admin'}</div>
+          <div className="home-date">{dateStr}</div>
+        </div>
+
+        {/* PRIMARY — Manage Business */}
+        <button className="prime" onClick={() => navigate('manageBusiness')}>
+          <span className="prime-ico"><Icon n="chart" s={26} /></span>
+          <span className="prime-txt">
+            <span className="prime-k">Daily operations</span>
+            <span className="prime-t">Manage Business</span>
+            <span className="prime-s">{departments.length} DEPTS · {todayTasks.length} TASKS TODAY</span>
+          </span>
+          <span className="prime-go"><Icon n="chev" s={22} /></span>
+        </button>
+
+        {/* SETUP — create screens with counts */}
+        <div className="sec-l home-sec">Setup</div>
+        <div className="setup-grid">
+          {setup.map(t => (
+            <button key={t.screen} className="card mini tile-hover" onClick={() => navigate(t.screen)}>
+              <span className="mini-ico"><Icon n={t.icon} s={20} /></span>
+              <span className="mini-txt">
+                <span className="mini-t">{t.label}</span>
+                <span className="mini-n">{t.n}<small>{t.sub}</small></span>
+              </span>
+            </button>
+          ))}
+        </div>
+
+        {/* REPORTS */}
+        <button className="card mini row-card tile-hover" onClick={() => navigate('reports')}>
+          <span className="mini-ico"><Icon n="clipboard" s={20} /></span>
+          <span className="mini-txt">
+            <span className="mini-t" style={{color:'var(--fg)', fontSize:'0.82rem'}}>REPORTS</span>
+            <span className="mini-n"><small style={{marginLeft:0}}>DAILY TASK REPORT</small></span>
+          </span>
+          <span className="row-go"><Icon n="chev" s={20} /></span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ══════════════════════════════════
+//  CREATE BUSINESS
+// ══════════════════════════════════
+function CreateBusiness({ ctx }) {
+  const { businesses, navigate, refreshData, showToast, logout, isDark, toggleTheme } = ctx;
+  const [name, setName]       = useState('');
+  const [editing, setEditing] = useState(null);
+  const [saving, setSaving]   = useState(false);
+
+  const save = async () => {
+    if (!name.trim()) { showToast('Enter business name', 'error'); return; }
+    setSaving(true);
+    try {
+      if (editing) { await db.collection('businesses').doc(editing.id).update({ name:name.trim() }); showToast('Updated','success'); }
+      else { await db.collection('businesses').add({ name:name.trim(), createdAt:new Date() }); showToast('Business created','success'); }
+      await refreshData(); setName(''); setEditing(null);
+    } catch(e) { showToast('Error: '+e.message,'error'); }
+    setSaving(false);
+  };
+
+  const del = async (item) => {
+    if (!confirm(`Delete "${item.name}"?`)) return;
+    await db.collection('businesses').doc(item.id).delete();
+    await refreshData(); showToast('Deleted','success');
+  };
+
+  return (
+    <div style={S.page}>
+      <AdminHeader title="CREATE BUSINESS" subtitle="Step 01" onBack={() => navigate('adminDash')} onLogout={logout} isDark={isDark} onToggleDark={toggleTheme} navigate={navigate} currentScreen="createBusiness" />
+      <div style={S.section} className="desktop-grid">
+        <FormCard>
+          <Input label="Business Name" value={name} onChange={e=>setName(e.target.value)} placeholder="e.g. Narayandas Sweets" onKeyDown={e=>e.key==='Enter'&&save()} prefix={<Icon n="building" s={16} />} />
+          <div style={{display:'flex', gap:'10px'}}>
+            <button onClick={save} disabled={saving} style={{...S.btnPrimary,flex:1}}>{saving?'SAVING...':editing?'UPDATE':'SAVE'}</button>
+            {editing && <button onClick={()=>{setEditing(null);setName('');}} style={S.btnGhost}>CANCEL</button>}
+          </div>
+        </FormCard>
+        <SectionHeader label="All Businesses" count={businesses.length} />
+        <CrudList items={businesses}
+          onEdit={i=>{setEditing(i);setName(i.name)}}
+          onDelete={del}
+          renderItem={b=><div style={{fontFamily:'var(--cond)',fontWeight:'800',fontSize:'1rem',letterSpacing:'1px',color:'var(--fg)'}}>{b.name.toUpperCase()}</div>} />
+      </div>
+    </div>
+  );
+}
+
+// ══════════════════════════════════
+//  CREATE DEPARTMENT
+// ══════════════════════════════════
+function CreateDepartment({ ctx }) {
+  const { departments, businesses, navigate, refreshData, showToast, logout, isDark, toggleTheme } = ctx;
+  const blank = { name:'', businessId:'' };
+  const [form, setForm]       = useState(blank);
+  const [editing, setEditing] = useState(null);
+  const [saving, setSaving]   = useState(false);
+
+  const save = async () => {
+    if (!form.name.trim() || !form.businessId) { showToast('Fill all fields','error'); return; }
+    setSaving(true);
+    try {
+      if (editing) { await db.collection('departments').doc(editing.id).update(form); showToast('Updated','success'); }
+      else { await db.collection('departments').add({...form,name:form.name.trim(),createdAt:new Date()}); showToast('Created','success'); }
+      await refreshData(); setForm(blank); setEditing(null);
+    } catch(e) { showToast('Error','error'); }
+    setSaving(false);
+  };
+
+  const del = async (item) => {
+    if (!confirm(`Delete "${item.name}"?`)) return;
+    await db.collection('departments').doc(item.id).delete();
+    await refreshData(); showToast('Deleted','success');
+  };
+
+  const getBizName = id => businesses.find(b=>b.id===id)?.name||'?';
+
+  return (
+    <div style={S.page}>
+      <AdminHeader title="CREATE DEPARTMENT" subtitle="Step 02" onBack={() => navigate('adminDash')} onLogout={logout} isDark={isDark} onToggleDark={toggleTheme} navigate={navigate} currentScreen="createDepartment" />
+      <div style={S.section} className="desktop-grid">
+        <FormCard>
+          <Select label="Select Business" value={form.businessId} onChange={e=>setForm({...form,businessId:e.target.value})}>
+            <option value="">— Choose Business —</option>
+            {businesses.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}
+          </Select>
+          <Input label="Department Name" value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="e.g. Accounts, Kitchen" prefix={<Icon n="layers" s={16} />} />
+          <div style={{display:'flex', gap:'10px'}}>
+            <button onClick={save} disabled={saving} style={{...S.btnPrimary,flex:1}}>{saving?'SAVING...':editing?'UPDATE':'SAVE'}</button>
+            {editing && <button onClick={()=>{setEditing(null);setForm(blank)}} style={S.btnGhost}>CANCEL</button>}
+          </div>
+        </FormCard>
+        <SectionHeader label="All Departments" count={departments.length} />
+        <CrudList items={departments}
+          onEdit={i=>{setEditing(i);setForm({name:i.name,businessId:i.businessId})}}
+          onDelete={del}
+          renderItem={d=>(
+            <div>
+              <div style={{fontFamily:'var(--cond)',fontWeight:'800',fontSize:'0.95rem',color:'var(--fg)'}}>{d.name.toUpperCase()}</div>
+              <div style={{fontSize:'0.72rem',color:'var(--fg3)',marginTop:'2px',fontFamily:'var(--mono)'}}>{getBizName(d.businessId)}</div>
+            </div>
+          )} />
+      </div>
+    </div>
+  );
+}
+
+// ══════════════════════════════════
+//  CREATE USER
+// ══════════════════════════════════
+function CreateUser({ ctx }) {
+  const { users, businesses, departments, navigate, refreshData, showToast, logout, isDark, toggleTheme, currentUser } = ctx;
+  const blank = { userId:'', password:'', role:'staff', businessId:'', departmentId:'', name:'', contact:'', dateOfJoining:'', disabled:false };
+  const [form, setForm]       = useState(blank);
+  const [editing, setEditing] = useState(null);
+  const [saving, setSaving]   = useState(false);
+  const [showPw, setShowPw]   = useState(false);
+  const [listOpen, setListOpen] = useState(false);   // v3.1 — user list in right panel
+  const toTop = () => { setListOpen(false); try { window.scrollTo({ top:0, behavior:'smooth' }); } catch {} };
+
+  const isAdmin       = form.role === 'admin';
+  const filteredDepts = departments.filter(d => d.businessId === form.businessId);
+  const staffUsers    = users.filter(u => u.role === 'staff');
+
+  // v2.11 — duplicate cleanup helper.
+  // Older builds could create several rows with the SAME userId (see seedAdmin).
+  // We sort by createdAt (oldest = the real one) and flag the rest as DUPLICATE
+  // so they can be deleted safely from this screen.
+  const ms = v => { try { return v && v.toDate ? v.toDate().getTime() : new Date(v||0).getTime(); } catch { return 0; } };
+  const adminUsers = users.filter(u => u.role === 'admin')
+                          .slice()
+                          .sort((a,b) => ms(a.createdAt) - ms(b.createdAt));
+  const seenIds = {};
+  const dupFlag = {};   // docId -> true if it is a later copy of an already-seen userId
+  users.slice().sort((a,b) => ms(a.createdAt) - ms(b.createdAt)).forEach(u => {
+    if (seenIds[u.userId]) dupFlag[u.id] = true; else seenIds[u.userId] = u.id;
+  });
+  const adminCount = users.filter(u => u.role === 'admin' && !u.disabled).length;
+
+  const save = async () => {
+    if (!form.userId||!form.password||!form.name) { showToast('Fill required fields','error'); return; }
+    if (!isAdmin&&(!form.businessId||!form.departmentId)) { showToast('Assign business & dept for staff','error'); return; }
+    const cleanId = form.userId.toLowerCase().trim();
+    if (!/^[a-z0-9._-]{2,40}$/.test(cleanId)) { showToast('User ID: 2-40 chars, a-z 0-9 . _ - only','error'); return; }
+    setSaving(true);
+    try {
+      const data = { ...form, userId:cleanId, updatedAt:new Date(), ...(isAdmin?{businessId:'',departmentId:''}:{}) };
+      if (editing) { await db.collection('users').doc(editing.id).update(data); showToast('Updated','success'); }
+      else {
+        // v2.11: write to a doc id EQUAL to the userId. A duplicate userId can no
+        // longer produce a second row — it would just be the same document.
+        const ref = db.collection('users').doc(cleanId);
+        const existing = await ref.get();
+        if (existing.exists) { showToast('User ID already exists','error'); setSaving(false); return; }
+        const dup = await db.collection('users').where('userId','==',cleanId).limit(1).get();
+        if (!dup.empty) { showToast('User ID already exists','error'); setSaving(false); return; }
+        await ref.set({...data,createdAt:new Date()}); showToast('User created','success');
+      }
+      await refreshData(); setForm(blank); setEditing(null);
+    } catch(e) { showToast('Error: '+e.message,'error'); }
+    setSaving(false);
+  };
+
+  // v2.11 delete rules:
+  //  - you can never delete the account you are logged in with
+  //  - you can never delete the LAST active admin
+  //  - duplicate 'admin' rows CAN now be deleted (old build blocked all of them,
+  //    which is why the copies piled up with no way to clear them)
+  const del = async (item) => {
+    if (currentUser && item.id === currentUser.id) { showToast('Cannot delete the account you are logged in with','error'); return; }
+    if (item.role === 'admin' && adminCount <= 1 && !item.disabled) { showToast('Cannot delete the last admin','error'); return; }
+    if (!confirm(`Delete "${item.name}" (@${item.userId})?`)) return;
+    await db.collection('users').doc(item.id).delete();
+    await refreshData(); showToast('Deleted','success');
+  };
+
+  const getBizName  = id => businesses.find(b=>b.id===id)?.name||'—';
+  const getDeptName = id => departments.find(d=>d.id===id)?.name||'—';
+
+  return (
+    <div style={S.page}>
+      <AdminHeader title="CREATE USER" subtitle="Step 03" onBack={() => navigate('adminDash')} onLogout={logout} isDark={isDark} onToggleDark={toggleTheme} navigate={navigate} currentScreen="createUser" />
+      <div style={S.section} className="desktop-grid">
+        <SectionHeader label={editing ? 'Edit User' : 'New User'}
+          action={<button className="btn-s list-tg" onClick={()=>setListOpen(true)}><Icon n="user" s={16} />ALL USERS<span className="chip chip-y">{users.length}</span><Icon n="chev" s={14} /></button>} />
+        <FormCard>
+          <div style={{marginBottom:'16px'}}>
+            <label style={S.label}>Access Role</label>
+            <div style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:'8px'}}>
+              {['staff','admin'].map(r => (
+                <div key={r} onClick={() => setForm({...form,role:r,businessId:'',departmentId:''})} style={{
+                  padding:'12px', borderRadius:'10px',
+                  border:`2px solid ${form.role===r?(r==='admin'?'var(--accent)':'var(--accent-text)'):'var(--border)'}`,
+                  background: form.role===r?(r==='admin'?'var(--accent-bg)':'var(--accent-bg)'):'var(--surface2)',
+                  cursor:'pointer', textAlign:'center', transition:'all 0.15s'
+                }}>
+                  <div style={{fontSize:'1.4rem', marginBottom:'4px'}}><Icon n={r==='admin'?'key':'user'} s={24} /></div>
+                  <div style={{fontFamily:'var(--cond)', fontWeight:'800', fontSize:'0.85rem', letterSpacing:'1px', color:form.role===r?(r==='admin'?'var(--accent-text)':'var(--accent-text)'):'var(--fg3)'}}>{r.toUpperCase()}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <Divider label="Credentials" />
+          <div style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:'0 12px'}}>
+            <Input label="User ID *" value={form.userId} onChange={e=>setForm({...form,userId:e.target.value})} placeholder="staff01" hint="lowercase, no spaces" />
+            <div style={{marginBottom:'14px'}}>
+              <label style={S.label}>Password *</label>
+              <div style={{position:'relative'}}>
+                <input type={showPw?'text':'password'} value={form.password} onChange={e=>setForm({...form,password:e.target.value})} placeholder="set password" style={{...S.input,paddingRight:'40px'}} />
+                <button onClick={()=>setShowPw(!showPw)} style={{position:'absolute',right:'10px',top:'50%',transform:'translateY(-50%)',background:'none',border:'none',cursor:'pointer',fontSize:'0.85rem',color:'var(--fg3)'}}>
+                  <Icon n={showPw?'eyeoff':'eye'} s={17} />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <Divider label="Personal Info" />
+          <div style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:'0 12px'}}>
+            <Input label="Full Name *" value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="full name" />
+            <Input label="Contact" value={form.contact} onChange={e=>setForm({...form,contact:e.target.value})} placeholder="phone number" prefix={<Icon n="phone" s={15} />} />
+          </div>
+          <Input label="Date of Joining" type="date" value={form.dateOfJoining} onChange={e=>setForm({...form,dateOfJoining:e.target.value})} />
+
+          {!isAdmin && (
+            <>
+              <Divider label="Assignment" />
+              <Select label="Assign Business *" value={form.businessId} onChange={e=>setForm({...form,businessId:e.target.value,departmentId:''})}>
+                <option value="">— Select Business —</option>
+                {businesses.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}
+              </Select>
+              <Select label="Assign Department *" value={form.departmentId} onChange={e=>setForm({...form,departmentId:e.target.value})}>
+                <option value="">— Select Department —</option>
+                {filteredDepts.map(d=><option key={d.id} value={d.id}>{d.name}</option>)}
+              </Select>
+            </>
+          )}
+
+          <ToggleSwitch checked={form.disabled} onChange={()=>setForm({...form,disabled:!form.disabled})} label="Account Disabled" description="User cannot log in when disabled" color="var(--danger)" />
+
+          <div style={{display:'flex', gap:'10px', marginTop:'4px'}}>
+            <button onClick={save} disabled={saving} style={{...S.btnPrimary,flex:1}}>{saving?'SAVING...':editing?'UPDATE':'CREATE USER'}</button>
+            {editing && <button onClick={()=>{setEditing(null);setForm(blank)}} style={S.btnGhost}>CANCEL</button>}
+          </div>
+        </FormCard>
+
+        <SidePanel open={listOpen} onClose={()=>setListOpen(false)} title="All Users" count={users.length}>
+        {adminUsers.length > 0 && (
+          <>
+            <SectionHeader label="Admin Users" count={adminUsers.length} />
+            <CrudList items={adminUsers}
+              onEdit={i=>{setEditing(i);setForm({userId:i.userId,password:i.password,role:'admin',businessId:'',departmentId:'',name:i.name,contact:i.contact||'',dateOfJoining:i.dateOfJoining||'',disabled:!!i.disabled});toTop();}}
+              onDelete={del}
+              renderItem={u=>(
+                <div style={{display:'flex', alignItems:'center', gap:'8px', flexWrap:'wrap'}}>
+                  <span style={{color:'var(--accent-text)',display:'flex'}}><Icon n="key" s={16} /></span>
+                  <span style={{fontFamily:'var(--cond)',fontWeight:'800',fontSize:'1rem',color:'var(--fg)'}}>{u.name.toUpperCase()}</span>
+                  <span style={{fontFamily:'var(--mono)',fontSize:'0.7rem',color:'var(--accent-text)'}}>@{u.userId}</span>
+                  {dupFlag[u.id] && <span className="chip" style={{background:'var(--danger-bg)',color:'var(--danger)',fontWeight:'800'}}>DUPLICATE — SAFE TO DELETE</span>}
+                  {currentUser && u.id===currentUser.id && <span className="chip" style={{background:'var(--ok-bg)',color:'var(--ok-text)'}}>YOU</span>}
+                  {u.disabled && <span className="chip" style={{background:'var(--danger-bg)',color:'var(--danger)'}}>DISABLED</span>}
+                </div>
+              )} />
+          </>
+        )}
+
+        <div style={{marginTop: adminUsers.length > 0 ? '16px' : 0}}>
+          <SectionHeader label="Staff Users" count={staffUsers.length} />
+          <CrudList items={staffUsers}
+            onEdit={i=>{setEditing(i);setForm({userId:i.userId,password:i.password,role:'staff',businessId:i.businessId,departmentId:i.departmentId,name:i.name,contact:i.contact||'',dateOfJoining:i.dateOfJoining||'',disabled:!!i.disabled});toTop();}}
+            onDelete={del}
+            renderItem={u=>(
+              <div>
+                <div style={{display:'flex', alignItems:'center', gap:'8px', flexWrap:'wrap'}}>
+                  <span style={{fontFamily:'var(--cond)',fontWeight:'800',fontSize:'0.95rem',color:'var(--fg)'}}>{u.name.toUpperCase()}</span>
+                  <span style={{fontFamily:'var(--mono)',fontSize:'0.72rem',color:'var(--accent-text)'}}>@{u.userId}</span>
+                  {dupFlag[u.id] && <span className="chip" style={{background:'var(--danger-bg)',color:'var(--danger)',fontWeight:'800'}}>DUPLICATE — SAFE TO DELETE</span>}
+                  {u.disabled && <span className="chip" style={{background:'var(--danger-bg)',color:'var(--danger)'}}>DISABLED</span>}
+                </div>
+                <div style={{fontSize:'0.72rem',color:'var(--fg3)',marginTop:'2px',fontFamily:'var(--mono)'}}>{getBizName(u.businessId)} › {getDeptName(u.departmentId)}</div>
+              </div>
+            )} />
+        </div>
+        </SidePanel>
+      </div>
+    </div>
+  );
+}
+
+// ══════════════════════════════════
+//  CREATE TASK
+// ══════════════════════════════════
+function CreateTask({ ctx }) {
+  const { tasks, businesses, departments, navigate, refreshData, showToast, logout, isDark, toggleTheme } = ctx;
+  const blank = { name:'', businessId:'', departmentId:'', rank:'1', deadline:'08:00', repeatType:'everyday', startDate:todayStr(), specificDates:[], intervalDays:2, active:true };
+  const [form, setForm]       = useState(blank);
+  const [editing, setEditing] = useState(null);
+  const [saving, setSaving]   = useState(false);
+  const [addingDate, setAddingDate] = useState('');
+  // v3.1 — form always open; task list lives in a right-side panel
+  const [listOpen, setListOpen] = useState(false);
+  const formRef = useRef(null);
+  const openForm  = () => {
+    setListOpen(false);
+    setTimeout(() => { try { window.scrollTo({ top:0, behavior:'smooth' }); } catch {} }, 60);
+  };
+  const closeForm = () => { setEditing(null); setForm(blank); };
+
+  const filteredDepts = departments.filter(d => d.businessId === form.businessId);
+
+  const save = async () => {
+    if (!form.name||!form.businessId||!form.departmentId) { showToast('Fill required fields','error'); return; }
+    setSaving(true);
+    try {
+      const data = { ...form, name:form.name.trim().toUpperCase(), rank:parseInt(form.rank)||1, updatedAt:new Date() };
+      if (editing) { await db.collection('tasks').doc(editing.id).update(data); showToast('Task updated','success'); }
+      else { await db.collection('tasks').add({...data,createdAt:new Date()}); showToast('Task created','success'); }
+      await refreshData(); setForm(blank); setEditing(null);
+    } catch(e) { showToast('Error','error'); }
+    setSaving(false);
+  };
+
+  const del = async (item) => {
+    if (!confirm(`Delete "${item.name}"?`)) return;
+    await db.collection('tasks').doc(item.id).delete();
+    await refreshData(); showToast('Deleted','success');
+  };
+
+  const addDate = () => {
+    if (!addingDate||form.specificDates.includes(addingDate)) return;
+    setForm({...form,specificDates:[...form.specificDates,addingDate].sort()});
+    setAddingDate('');
+  };
+
+  const enterBulkRank = (taskList) => {
+    const init = {};
+    taskList.forEach(t => { init[t.id] = String(t.rank || 1); });
+    setBulkRanks(init);
+    setBulkRankMode(true);
+  };
+
+  const autoNumber = (taskList) => {
+    const updated = {...bulkRanks};
+    taskList.forEach((t, i) => { updated[t.id] = String(i + 1); });
+    setBulkRanks(updated);
+  };
+
+  const saveBulkRanks = async (taskList) => {
+    setBulkSaving(true);
+    try {
+      await Promise.all(
+        taskList.map(t => db.collection('tasks').doc(t.id).update({ rank: parseInt(bulkRanks[t.id]) || 1, updatedAt: new Date() }))
+      );
+      await refreshData();
+      showToast('Ranks updated!', 'success');
+      setBulkRankMode(false);
+    } catch(e) { showToast('Error saving ranks', 'error'); }
+    setBulkSaving(false);
+  };
+
+  const [taskSearch, setTaskSearch] = useState('');
+  const [filterBiz,  setFilterBiz]  = useState('');
+  const [filterDept, setFilterDept] = useState('');
+  const [sortBy,     setSortBy]     = useState('rank');
+  const [bulkRankMode, setBulkRankMode] = useState(false);
+  const [bulkRanks,    setBulkRanks]    = useState({});
+  const [bulkSaving,   setBulkSaving]   = useState(false);
+
+  const getBizName  = id => businesses.find(b=>b.id===id)?.name||'?';
+  const getDeptName = id => departments.find(d=>d.id===id)?.name||'?';
+  const filterDepts = filterBiz ? departments.filter(d=>d.businessId===filterBiz) : departments;
+
+  // v2.17 — SAVE / PRINT: business/dept filters on screen, ALWAYS rank order, SL 1..n per group
+  const printTasks = () => {
+    const list = tasks.filter(t => (!filterBiz || t.businessId===filterBiz) && (!filterDept || t.departmentId===filterDept));
+    if (!list.length) { showToast('No tasks to print','error'); return; }
+    const byRank = (a,b) => (parseInt(a.rank)||99)-(parseInt(b.rank)||99);
+    const groups = [], used = {};
+    businesses.forEach(b => departments.filter(d => d.businessId===b.id).forEach(d => {
+      const g = list.filter(t => t.businessId===b.id && t.departmentId===d.id).sort(byRank);
+      g.forEach(t => { used[t.id] = true; });
+      if (g.length) groups.push({ title:`${b.name} › ${d.name}`, items:g });
+    }));
+    const rest = list.filter(t => !used[t.id]).sort(byRank);
+    if (rest.length) groups.push({ title:'UNASSIGNED', items:rest });
+
+    const w = window.open('', '_blank');
+    if (w) { w.document.open(); w.document.write(buildPrintHtml(groups, true)); w.document.close(); return; }
+    // pop-up blocked → hidden iframe
+    try {
+      const f = document.createElement('iframe');
+      f.setAttribute('aria-hidden','true');
+      f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+      document.body.appendChild(f);
+      const d = f.contentWindow.document;
+      d.open(); d.write(buildPrintHtml(groups, false)); d.close();
+      setTimeout(() => {
+        try { f.contentWindow.focus(); f.contentWindow.print(); } catch(e) { showToast('Print failed','error'); }
+        setTimeout(() => f.remove(), 60000);
+      }, 400);
+    } catch(e) { showToast('Print failed','error'); }
+  };
+
+  const filtered = [...tasks]
+    .filter(t => !taskSearch || t.name.toLowerCase().includes(taskSearch.toLowerCase()))
+    .filter(t => !filterBiz  || t.businessId===filterBiz)
+    .filter(t => !filterDept || t.departmentId===filterDept)
+    .sort((a,b)=>{
+      if(sortBy==='rank')     return (parseInt(a.rank)||99)-(parseInt(b.rank)||99);
+      if(sortBy==='name')     return a.name.localeCompare(b.name);
+      if(sortBy==='deadline') return (a.deadline||'').localeCompare(b.deadline||'');
+      if(sortBy==='biz')      return getBizName(a.businessId).localeCompare(getBizName(b.businessId));
+      return 0;
+    });
+
+  return (
+    <div style={S.page}>
+      <AdminHeader title="CREATE TASK" subtitle="Step 04" onBack={() => navigate('adminDash')} onLogout={logout} isDark={isDark} onToggleDark={toggleTheme} navigate={navigate} currentScreen="createTask" />
+      <div style={S.section} className="desktop-grid">
+        <SectionHeader label={editing ? 'Edit Task' : 'New Task'}
+          action={<button className="btn-s list-tg" onClick={()=>setListOpen(true)}><Icon n="clipboard" s={16} />ALL TASKS<span className="chip chip-y">{tasks.length}</span><Icon n="chev" s={14} /></button>} />
+        <div className="card add-card" ref={formRef}>
+          <div className="add-b">
+          <Input label="Task Name *" value={form.name} onChange={e=>setForm({...form,name:e.target.value.toUpperCase()})} placeholder="TASK NAME" />
+          <Select label="Select Business *" value={form.businessId} onChange={e=>setForm({...form,businessId:e.target.value,departmentId:''})}>
+            <option value="">— Select Business —</option>
+            {businesses.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}
+          </Select>
+          <Select label="Select Department *" value={form.departmentId} onChange={e=>setForm({...form,departmentId:e.target.value})}>
+            <option value="">— Select Department —</option>
+            {filteredDepts.map(d=><option key={d.id} value={d.id}>{d.name}</option>)}
+          </Select>
+          <div style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:'0 12px'}}>
+            <Input label="Rank / Order" type="number" min="1" value={form.rank} onChange={e=>setForm({...form,rank:e.target.value})} hint="1 = top priority" prefix="#" />
+            <Input label="Deadline Time" type="time" value={form.deadline} onChange={e=>setForm({...form,deadline:e.target.value})} />
+          </div>
+
+          <Divider label="Schedule" />
+          <Select label="Repeat Frequency" value={form.repeatType} onChange={e=>setForm({...form,repeatType:e.target.value})}>
+            <option value="everyday">Every Day</option>
+            <option value="specific">Specific Days Only</option>
+            <option value="afterX">Every X Days</option>
+          </Select>
+
+          {form.repeatType==='everyday' && (
+            <Input label="Start Date" type="date" value={form.startDate} onChange={e=>setForm({...form,startDate:e.target.value})} />
+          )}
+          {form.repeatType==='specific' && (
+            <div style={{marginBottom:'14px'}}>
+              <label style={S.label}>Select Specific Dates</label>
+              <div style={{display:'flex', gap:'8px', marginBottom:'8px'}}>
+                <input type="date" value={addingDate} onChange={e=>setAddingDate(e.target.value)} style={{...S.input,flex:1}} />
+                <button onClick={addDate} style={{...S.btnPrimary,padding:'11px 16px',flexShrink:0}}>+ ADD</button>
+              </div>
+              <div style={{display:'flex', flexWrap:'wrap', gap:'6px'}}>
+                {form.specificDates.map(d=>(
+                  <span key={d} onClick={()=>setForm({...form,specificDates:form.specificDates.filter(x=>x!==d)})}
+                    style={{background:'var(--accent-bg)',color:'var(--accent-text)',padding:'5px 12px',borderRadius:'20px',fontSize:'0.72rem',fontFamily:'var(--mono)',cursor:'pointer'}}>
+                    {d} ×
+                  </span>
+                ))}
+                {form.specificDates.length===0 && <div style={{fontSize:'0.72rem',color:'var(--fg3)',fontFamily:'var(--mono)'}}>No dates added yet</div>}
+              </div>
+            </div>
+          )}
+          {form.repeatType==='afterX' && (
+            <div style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:'0 12px'}}>
+              <Input label="Every X Days" type="number" min="1" value={form.intervalDays} onChange={e=>setForm({...form,intervalDays:parseInt(e.target.value)||1})} />
+              <Input label="Start Date" type="date" value={form.startDate} onChange={e=>setForm({...form,startDate:e.target.value})} />
+            </div>
+          )}
+
+          <ToggleSwitch checked={form.active===false?false:true} onChange={()=>setForm({...form,active:form.active===false?true:false})} label="Task Active" description="Disable to hide from all staff" color="var(--ok-text)" />
+
+          <div style={{display:'flex', gap:'10px', marginTop:'4px'}}>
+            <button onClick={save} disabled={saving} style={{...S.btnPrimary,flex:1}}>{saving?'SAVING...':editing?'UPDATE TASK':'CREATE TASK'}</button>
+            {editing && <button onClick={closeForm} style={S.btnGhost}>CANCEL</button>}
+          </div>
+          </div>
+        </div>
+
+        <SidePanel open={listOpen} onClose={()=>setListOpen(false)} title="All Tasks" count={tasks.length}>
+        <SectionHeader label="Showing" count={filtered.length !== tasks.length ? `${filtered.length}/${tasks.length}` : tasks.length}
+          action={<button className="btn-s" onClick={printTasks}><Icon n="print" s={16} />SAVE / PRINT</button>} />
+
+        {/* ── FILTER BAR ── */}
+        <div className="card" style={{padding:'12px 14px', marginBottom:'12px'}}>
+          <input
+            value={taskSearch} onChange={e=>setTaskSearch(e.target.value)}
+            placeholder="SEARCH TASK NAME..."
+            style={{...S.input, marginBottom:'10px', fontFamily:'var(--cond)', fontWeight:'600', letterSpacing:'0.5px', textTransform:'uppercase'}}
+          />
+          <div style={{display:'grid', gridTemplateColumns:'1fr 1fr 1fr', gap:'8px'}}>
+            <select value={filterBiz} onChange={e=>{setFilterBiz(e.target.value);setFilterDept('');}} style={{...S.input, margin:0, padding:'11px 6px', fontSize:'0.72rem', fontFamily:'var(--cond)', fontWeight:'700', letterSpacing:'0.5px'}}>
+              <option value="">ALL BUSINESSES</option>
+              {businesses.map(b=><option key={b.id} value={b.id}>{b.name.toUpperCase()}</option>)}
+            </select>
+            <select value={filterDept} onChange={e=>setFilterDept(e.target.value)} style={{...S.input, margin:0, padding:'11px 6px', fontSize:'0.72rem', fontFamily:'var(--cond)', fontWeight:'700', letterSpacing:'0.5px'}}>
+              <option value="">ALL DEPTS</option>
+              {filterDepts.map(d=><option key={d.id} value={d.id}>{d.name.toUpperCase()}</option>)}
+            </select>
+            <select value={sortBy} onChange={e=>setSortBy(e.target.value)} style={{...S.input, margin:0, padding:'11px 6px', fontSize:'0.72rem', fontFamily:'var(--cond)', fontWeight:'700', letterSpacing:'0.5px'}}>
+              <option value="rank">SORT: RANK</option>
+              <option value="name">SORT: NAME</option>
+              <option value="deadline">SORT: TIME</option>
+              <option value="biz">SORT: BUSINESS</option>
+            </select>
+          </div>
+          <div style={{display:'flex', gap:'8px', marginTop:'8px', flexWrap:'wrap', alignItems:'center'}}>
+            {(taskSearch||filterBiz||filterDept||sortBy!=='rank') && (
+              <button onClick={()=>{setTaskSearch('');setFilterBiz('');setFilterDept('');setSortBy('rank');}}
+                style={{...S.btnSmall, background:'var(--danger-bg)', color:'var(--danger)'}}>✕ CLEAR FILTERS</button>
+            )}
+            {filtered.length > 0 && !bulkRankMode && (
+              <button onClick={()=>enterBulkRank(filtered)}
+                style={{...S.btnSmall, background:'var(--accent-bg)', color:'var(--accent-text)', border:'1.5px solid var(--accent)', marginLeft:'auto'}}>
+                BULK RANK
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* ── BULK RANK PANEL ── */}
+        {bulkRankMode && (
+          <div className="card fade-in" style={{marginBottom:'12px', overflow:'hidden'}}>
+            {/* Header */}
+            <div style={{background:'var(--ink)', padding:'12px 16px', display:'flex', alignItems:'center', justifyContent:'space-between'}}>
+              <div style={{display:'flex', alignItems:'center', gap:'10px'}}>
+                <span style={{fontFamily:'var(--cond)', fontWeight:'900', fontSize:'0.9rem', color:'var(--accent)', letterSpacing:'2px'}}>BULK RANK EDIT</span>
+                <span style={{fontFamily:'var(--mono)', fontSize:'0.72rem', color:'var(--ink-fg2)', letterSpacing:'1px'}}>{filtered.length} TASKS</span>
+              </div>
+              <button onClick={()=>autoNumber(filtered)} style={{...S.btnSmall, background:'var(--yellow)', color:'var(--on-yellow)', borderColor:'var(--yellow-edge)'}}>
+                1,2,3… AUTO
+              </button>
+            </div>
+
+            {/* Task rows */}
+            <div style={{maxHeight:'60vh', overflowY:'auto'}}>
+              {filtered.map((t, i) => (
+                <div key={t.id} style={{
+                  display:'flex', alignItems:'center', gap:'10px',
+                  padding:'10px 14px',
+                  borderBottom:'1px solid var(--line)',
+                  background: i%2===1 ? 'var(--surface2)' : 'var(--surface)'
+                }}>
+                  <div style={{
+                    fontFamily:'var(--mono)', fontSize:'0.72rem',
+                    color:'var(--fg3)', width:'20px', textAlign:'right', flexShrink:0
+                  }}>{i+1}</div>
+                  <div style={{flex:1, minWidth:0}}>
+                    <div style={{fontFamily:'var(--cond)', fontWeight:'700', fontSize:'0.88rem', color:'var(--fg)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap'}}>{t.name}</div>
+                    <div style={{fontFamily:'var(--mono)', fontSize:'0.72rem', color:'var(--fg3)', marginTop:'1px'}}>{getBizName(t.businessId)} › {getDeptName(t.departmentId)}</div>
+                  </div>
+                  <div style={{display:'flex', alignItems:'center', gap:'6px', flexShrink:0}}>
+                    <span style={{fontFamily:'var(--mono)', fontSize:'0.72rem', color:'var(--fg3)'}}>RANK</span>
+                    <div style={{display:'flex', alignItems:'center', gap:'3px'}}>
+                      <button onClick={()=>setBulkRanks(r=>({...r,[t.id]:String(Math.max(1,(parseInt(r[t.id])||1)-1))}))}
+                        style={{width:'38px',height:'38px',borderRadius:'50%',border:'1px solid var(--field)',background:'var(--surface)',color:'var(--fg2)',cursor:'pointer',fontSize:'0.9rem',fontWeight:'700',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>−</button>
+                      <input
+                        type="number" min="1"
+                        value={bulkRanks[t.id] ?? (t.rank||1)}
+                        onChange={e=>setBulkRanks(r=>({...r,[t.id]:e.target.value}))}
+                        style={{
+                          width:'54px', padding:'4px 6px', textAlign:'center',
+                          border:'1.5px solid var(--border)', borderRadius:'7px',
+                          background:'var(--input-bg)', color:'var(--fg)',
+                          fontFamily:'var(--mono)', fontWeight:'700', fontSize:'0.85rem'
+                        }}
+                      />
+                      <button onClick={()=>setBulkRanks(r=>({...r,[t.id]:String((parseInt(r[t.id])||1)+1)}))}
+                        style={{width:'38px',height:'38px',borderRadius:'50%',border:'1px solid var(--field)',background:'var(--surface)',color:'var(--fg2)',cursor:'pointer',fontSize:'0.9rem',fontWeight:'700',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>+</button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Footer actions */}
+            <div style={{padding:'12px 14px', display:'flex', gap:'10px', borderTop:'1px solid var(--line)', background:'var(--surface2)'}}>
+              <button
+                onClick={()=>saveBulkRanks(filtered)}
+                disabled={bulkSaving}
+                style={{...S.btnAmber, flex:1, padding:'11px', fontSize:'0.85rem', letterSpacing:'1.5px'}}
+              >{bulkSaving ? 'SAVING...' : '✓ SAVE ALL RANKS'}</button>
+              <button onClick={()=>setBulkRankMode(false)} style={{...S.btnGhost, padding:'11px 18px', fontSize:'0.85rem'}}>CANCEL</button>
+            </div>
+          </div>
+        )}
+
+        {!bulkRankMode && (
+          <CrudList items={filtered}
+            onEdit={i=>{setEditing(i);setForm({name:i.name,businessId:i.businessId,departmentId:i.departmentId,rank:i.rank||'1',deadline:i.deadline||'08:00',repeatType:i.repeatType||'everyday',startDate:i.startDate||todayStr(),specificDates:i.specificDates||[],intervalDays:i.intervalDays||2,active:i.active!==false});openForm();}}
+            onDelete={del}
+            renderItem={t=>(
+              <div>
+                <div style={{display:'flex', alignItems:'center', gap:'8px'}}>
+                  <span style={{fontFamily:'var(--mono)',fontWeight:'600',fontSize:'0.7rem',color:'var(--accent-text)',background:'var(--accent-bg)',padding:'2px 7px',borderRadius:'5px'}}>#{t.rank||'?'}</span>
+                  <span style={{fontFamily:'var(--cond)',fontWeight:'700',fontSize:'0.95rem',color:'var(--fg)'}}>{t.name}</span>
+                  {t.active===false && <span className="chip" style={{background:'var(--surface2)',color:'var(--fg3)'}}>INACTIVE</span>}
+                </div>
+                <div style={{fontSize:'0.7rem',color:'var(--fg3)',fontFamily:'var(--mono)',marginTop:'3px'}}>{getBizName(t.businessId)} › {getDeptName(t.departmentId)} · {t.deadline} · {t.repeatType}{t.repeatType==='afterX'?` (${t.intervalDays}d)`:''}</div>
+              </div>
+            )} />
+        )}
+        </SidePanel>
+      </div>
+    </div>
+  );
+}
+
+// ══════════════════════════════════
+//  MANAGE BUSINESS  (flat: biz → dept rows directly)
+// ══════════════════════════════════
+function ManageBusiness({ ctx }) {
+  const { businesses, departments, tasks, currentUser, navigate, isDark, logout, toggleTheme, showToast, today } = ctx;
+  const [level, setLevel]         = useState(0);
+  const [selBiz, setSelBiz]       = useState(null);
+  const [selDept, setSelDept]     = useState(null);
+  const [completions, setCompletions] = useState({});
+  const [loadingComp, setLoadingComp] = useState(false);
+  const [showDone, setShowDone]       = useState(false);
+  const [busyId, setBusyId]           = useState(null);
+  const busyRef = useRef(null);   // v2.12 sync lock: blocks rapid double taps before re-render
+
+  const loadCompletions = async () => {
+    setLoadingComp(true);
+    try {
+      const snap = await db.collection('taskCompletions').where('date','==',todayStr()).get();
+      const m = {};
+      snap.docs.forEach(d => { m[d.data().taskId] = {id:d.id,...d.data()}; });
+      setCompletions(m);
+    } catch(e) {
+      console.error('[TaskFlow] loadCompletions failed:', e);
+      showToast('Could not load completions','error');
+    }
+    setLoadingComp(false);
+  };
+
+  useEffect(() => { if (level===1) loadCompletions(); }, [level, today]);
+
+  const completeTask = async (task) => {
+    if (completions[task.id] || busyRef.current) return;
+    busyRef.current = task.id; setBusyId(task.id);
+    try {
+      const wrote = await writeCompletion(task, currentUser);
+      if (!wrote) showToast('Already marked done','info');
+      await loadCompletions();
+    } catch(e) {
+      console.error('[TaskFlow] completeTask failed:', e);
+      showToast('Could not save — try again','error');
+    }
+    busyRef.current = null; setBusyId(null);
+  };
+
+  // Level 1: task list
+  if (level===1 && selDept) {
+    const dept      = departments.find(d => d.id===selDept);
+    const biz       = businesses.find(b => b.id===selBiz);
+    const deptTasks = tasks.filter(t => t.businessId===selBiz && t.departmentId===selDept && taskActiveToday(t))
+      .sort((a,b) => (parseInt(a.rank)||99)-(parseInt(b.rank)||99));
+    const doneCount = deptTasks.filter(t => completions[t.id]).length;
+    const pendTasks = deptTasks.filter(t => !completions[t.id]);
+    const doneT     = deptTasks.filter(t =>  completions[t.id]);
+
+    return (
+      <div style={S.page}>
+        <AdminHeader title={dept?.name?.toUpperCase()||'DEPT'} subtitle={biz?.name||''} onBack={() => setLevel(0)} onLogout={logout} isDark={isDark} onToggleDark={toggleTheme} navigate={navigate} currentScreen="manageBusiness" />
+        <div style={S.section} className="desktop-grid">
+          {deptTasks.length > 0 && (
+            <div className="card prog">
+              <Ring done={doneCount} total={deptTasks.length} size={64} />
+              <div style={{flex:1, minWidth:0}}>
+                <div className="prog-date">{new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})}</div>
+                <div className="prog-nums"><b className="warn">{deptTasks.length-doneCount}</b> LEFT<b className="ok">{doneCount}</b> DONE</div>
+              </div>
+              <button className="btn-s" onClick={loadCompletions}><Icon n="refresh" s={14} />{loadingComp ? '…' : 'REFRESH'}</button>
+            </div>
+          )}
+          {deptTasks.length===0 ? (
+            <EmptyState icon="calendar" text="No tasks today" hint="Nothing is scheduled for this department today. Add or reschedule tasks in CREATE TASK."
+              action={<button className="btn-s" onClick={loadCompletions}><Icon n="refresh" s={14} />{loadingComp ? '…' : 'REFRESH'}</button>} />
+          ) : (
+            <>
+              <TaskBoard all={deptTasks} completions={completions} busyId={busyId} onDone={completeTask} showDone={showDone} onToggleDone={()=>setShowDone(v=>!v)} />
+            </>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // Level 0: businesses with departments directly listed
+  return (
+    <div style={S.page}>
+      <AdminHeader title="MANAGE BUSINESS" subtitle="Tap dept to view tasks" onBack={() => navigate('adminDash')} onLogout={logout} isDark={isDark} onToggleDark={toggleTheme} navigate={navigate} currentScreen="manageBusiness" />
+      <div style={S.section} className="desktop-grid">
+        {businesses.length===0 ? (
+          <EmptyState icon="building" text="No businesses yet" hint="Create a business first, then add departments and tasks."
+            action={<button style={S.btnAmber} onClick={()=>navigate('createBusiness')}>CREATE BUSINESS →</button>} />
+        ) : (
+          <div style={{display:'flex', flexDirection:'column', gap:'22px'}}>
+            {businesses.map(b => {
+              const bizDepts = departments.filter(d => d.businessId===b.id);
+              return (
+                <div key={b.id}>
+                  <div className="biz-h">
+                    <span className="biz-n">{b.name}</span>
+                    <span className="biz-line"/>
+                  </div>
+                  {bizDepts.length===0 ? (
+                    <div style={{fontSize:'0.78rem',color:'var(--fg3)',fontFamily:'var(--mono)',padding:'8px 4px'}}>No departments added — use CREATE DEPARTMENT.</div>
+                  ) : (
+                    <div style={{display:'flex', flexDirection:'column', gap:'8px'}}>
+                      {bizDepts.map(d => {
+                        const total = tasks.filter(t => t.businessId===b.id && t.departmentId===d.id && taskActiveToday(t)).length;
+                        return (
+                          <div key={d.id} className="card tile-hover dept"
+                            onClick={() => { setSelBiz(b.id); setSelDept(d.id); setLevel(1); }}>
+                            <div>
+                              <div className="dept-n">{d.name}</div>
+                              <div className="dept-s">{total} TASK{total!==1?'S':''} TODAY</div>
+                            </div>
+                            <span className="dept-go"><Icon n="chev" s={22} /></span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ══════════════════════════════════
+//  REPORTS
+// ══════════════════════════════════
+function Reports({ ctx }) {
+  const { businesses, departments, tasks, navigate, logout, isDark, toggleTheme } = ctx;
+  const [date, setDate]           = useState(todayStr());
+  const [filterBiz, setFilterBiz] = useState('');
+  const [filterDept, setFilterDept] = useState('');
+  const [result, setResult]       = useState(null);
+  const [loading, setLoading]     = useState(false);
+
+  const filteredDepts = departments.filter(d => !filterBiz || d.businessId===filterBiz);
+
+  const run = async () => {
+    setLoading(true); setResult(null);
+    try {
+      const snap = await db.collection('taskCompletions').where('date','==',date).get();
+      const compMap = {};
+      snap.docs.forEach(d => { compMap[d.data().taskId] = {id:d.id,...d.data()}; });
+
+      let active = tasks.filter(t => taskActiveOnDate(t, date));
+      if (filterBiz)  active = active.filter(t => t.businessId===filterBiz);
+      if (filterDept) active = active.filter(t => t.departmentId===filterDept);
+      active = active.sort((a,b) => (parseInt(a.rank)||99)-(parseInt(b.rank)||99));
+
+      const rows = active.map(t => {
+        const comp     = compMap[t.id];
+        const compDate = comp ? tsToDate(comp.completedAt) : null;
+        const lateMin  = calcLateMins(t.deadline, compDate);
+        return { task:t, comp, compDate, compTimeStr:fmtTime(compDate), lateMin, lateStr:fmtLate(lateMin) };
+      });
+      setResult({ rows, date });
+    } catch(e) { alert('Report error: '+e.message); }
+    setLoading(false);
+  };
+
+  const getDeptName = id => departments.find(d=>d.id===id)?.name||'?';
+
+  return (
+    <div style={S.page}>
+      <AdminHeader title="REPORTS" subtitle="Daily Task Report" onBack={() => navigate('adminDash')} onLogout={logout} isDark={isDark} onToggleDark={toggleTheme} navigate={navigate} currentScreen="reports" />
+      <div style={S.section} className="desktop-grid">
+        <FormCard>
+          <Input label="Select Date" type="date" value={date} onChange={e=>setDate(e.target.value)} />
+          <div style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:'0 12px'}}>
+            <Select label="Business (opt)" value={filterBiz} onChange={e=>{setFilterBiz(e.target.value);setFilterDept('');}}>
+              <option value="">All Businesses</option>
+              {businesses.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}
+            </Select>
+            <Select label="Department (opt)" value={filterDept} onChange={e=>setFilterDept(e.target.value)}>
+              <option value="">All Departments</option>
+              {filteredDepts.map(d=><option key={d.id} value={d.id}>{d.name}</option>)}
+            </Select>
+          </div>
+
+          <button onClick={run} disabled={loading} style={{...S.btnPrimary, width:'100%', padding:'14px', letterSpacing:'2px'}}>
+            {loading ? '⟳ RUNNING...' : 'RUN REPORT →'}
+          </button>
+        </FormCard>
+
+        {/* ── DAILY REPORT ── */}
+        {result && (
+          <>
+            <SectionHeader label={`DAILY REPORT — ${result.date}`} count={result.rows.length} />
+            {result.rows.length===0 ? <EmptyState icon="calendar" text="No tasks scheduled for this date" hint="Pick another date or change the filters." /> : (
+              <div className="card" style={{overflow:'hidden'}}>
+                <div style={{overflowX:'auto'}}>
+                  <table style={{width:'100%', borderCollapse:'collapse', minWidth:'500px'}}>
+                    <thead>
+                      <tr style={{background:'var(--surface2)', borderBottom:'1px solid var(--edge)'}}>
+                        {['TASK','NAME','WORK TIME','WORK DONE','LATE'].map((h,i) => (
+                          <th key={h} style={{...S.th, color:'var(--fg)', textAlign:i>=2?'center':'left'}}>{h}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {result.rows.map(({task, comp, compTimeStr, lateStr, lateMin}) => (
+                        <tr key={task.id} style={{
+                          borderLeft: !comp ? '3px solid var(--danger)' : lateMin > 0 ? '3px solid var(--accent)' : '3px solid var(--ok-text)'
+                        }}>
+                          <td style={{...S.td, maxWidth:'160px'}}>
+                            <div style={{fontFamily:'var(--cond)', fontWeight:'700', fontSize:'0.88rem', color:'var(--fg)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap'}}>{task.name}</div>
+                            <div style={{fontFamily:'var(--mono)', fontSize:'0.72rem', color:'var(--fg3)', marginTop:'1px'}}>{getDeptName(task.departmentId)}</div>
+                          </td>
+                          <td style={{...S.td, fontFamily:'var(--mono)', fontSize:'0.78rem', color:'var(--fg2)', whiteSpace:'nowrap'}}>
+                            {comp?.completedBy || '—'}
+                          </td>
+                          <td style={{...S.td, fontFamily:'var(--mono)', fontSize:'0.82rem', color:'var(--fg2)', textAlign:'center', whiteSpace:'nowrap'}}>
+                            {task.deadline}
+                          </td>
+                          <td style={{...S.td, textAlign:'center'}}>
+                            {comp ? (
+                              <span style={{
+                                fontFamily:'var(--mono)', fontWeight:'600', fontSize:'0.85rem',
+                                color: lateMin > 0 ? 'var(--danger)' : 'var(--ok-text)',
+                                background: lateMin > 0 ? 'var(--danger-bg)' : 'var(--ok-bg)',
+                                padding:'4px 10px', borderRadius:'6px', whiteSpace:'nowrap'
+                              }}>{compTimeStr}</span>
+                            ) : (
+                              <span className="chip" style={{background:'var(--danger-bg)', color:'var(--danger)'}}>PENDING</span>
+                            )}
+                          </td>
+                          <td style={{...S.td, textAlign:'center', fontFamily:'var(--mono)', fontSize:'0.78rem', fontWeight:'600', whiteSpace:'nowrap'}}>
+                            {comp ? (
+                              <span style={{color: lateMin <= 0 ? 'var(--ok-text)' : 'var(--danger)'}}>
+                                {lateStr}
+                              </span>
+                            ) : <span style={{color:'var(--fg3)'}}>—</span>}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ══════════════════════════════════
+//  PRINT HELPERS  (v2.17 — BACKUP screen removed)
+//  Task list print page, built in the browser. User picks "Save as PDF".
+// ══════════════════════════════════
+const escHtml = v => String(v==null?'':v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const repeatLabel = t => {
+  if (t.repeatType==='specific') return 'DATES: ' + ((t.specificDates||[]).join(', ') || '—');
+  if (t.repeatType==='afterX')   return `EVERY ${t.intervalDays||1} DAYS FROM ${t.startDate||'—'}`;
+  return `DAILY FROM ${t.startDate||'—'}`;
+};
+function buildPrintHtml(groups, autoPrint) {
+  const dateTxt = new Date().toLocaleDateString('en-IN',{weekday:'short',day:'2-digit',month:'short',year:'numeric'}).toUpperCase();
+  const total   = groups.reduce((n,g) => n + g.items.length, 0);
+  let body = '';
+  groups.forEach(g => {
+    body += `<section><h2>${escHtml(g.title).toUpperCase()} <span>${g.items.length} TASK${g.items.length!==1?'S':''}</span></h2>`;
+    body += `<table><thead><tr><th class="sl">SL</th><th>TASK</th><th class="dl">DEADLINE</th><th>SCHEDULE</th><th class="st">STATUS</th></tr></thead><tbody>`;
+    g.items.forEach((t,i) => {
+      body += `<tr${t.active===false?' class="off"':''}><td class="sl">${i+1}</td><td class="tn">${escHtml(t.name)}</td><td class="dl">${escHtml(t.deadline||'—')}</td><td>${escHtml(repeatLabel(t))}</td><td class="st">${t.active===false?'INACTIVE':'ACTIVE'}</td></tr>`;
+    });
+    body += `</tbody></table></section>`;
+  });
+  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TASKFLOW TASKS ${todayStr()}</title>
+<style>
+*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#111;margin:0;padding:20px;font-size:12.5px}
+h1{font-size:20px;letter-spacing:2px;margin:0}.sub{color:#444;font-size:11px;margin:4px 0 16px;letter-spacing:1px}
+h2{font-size:14px;letter-spacing:1.5px;border-bottom:2px solid #111;padding-bottom:4px;margin:22px 0 6px;page-break-after:avoid}
+h2 span{font-size:11px;color:#444;font-weight:normal;margin-left:6px}
+table{width:100%;border-collapse:collapse}thead{display:table-header-group}tr{page-break-inside:avoid}
+th{font-size:11px;letter-spacing:1px;text-align:left;padding:6px;border-bottom:2px solid #111}
+td{border-bottom:1px solid #ccc;padding:6px;vertical-align:top}.tn{font-weight:bold}
+.sl{width:36px;text-align:center}.dl{width:70px;white-space:nowrap}.st{width:70px}
+tr.off td{color:#888;text-decoration:line-through}
+.bar{position:sticky;top:0;background:#fff;padding:8px 0;text-align:right}
+.bar button{background:#FFD60A;color:#111;border:2px solid #111;border-bottom-width:4px;padding:10px 18px;font-weight:bold;letter-spacing:1px;border-radius:999px;cursor:pointer}
+@page{margin:12mm}@media print{.bar{display:none}body{padding:0}}
+</style></head><body>
+<div class="bar"><button onclick="window.print()">SAVE / PRINT</button></div>
+<h1>TASKFLOW NDC1877 — TASK LIST</h1>
+<div class="sub">${escHtml(dateTxt)} · ${total} TASK${total!==1?'S':''} · RANK ORDER · ${APP_VERSION.toUpperCase()}</div>
+${body}
+${autoPrint ? '<script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script>' : ''}
+</body></html>`;
+}
+
+// ══════════════════════════════════
+//  STAFF DASHBOARD
+// ══════════════════════════════════
+function StaffDashboard({ ctx }) {
+  const { currentUser, businesses, departments, tasks, logout, showToast, isDark, toggleTheme, today } = ctx;
+  const [allTasks, setAllTasks]       = useState([]);
+  const [completions, setCompletions] = useState({});
+  const [loading, setLoading]         = useState(true);
+  const [completing, setCompleting]   = useState(null);
+  const [showDone, setShowDone]       = useState(false);
+  const [loadErr, setLoadErr]         = useState('');
+  const busyRef = useRef(null);   // v2.12 sync lock: blocks rapid double taps before re-render
+
+  const bizName  = businesses.find(b=>b.id===currentUser.businessId)?.name||'';
+  const deptName = departments.find(d=>d.id===currentUser.departmentId)?.name||'';
+
+  // v2.10 — pulls FRESH tasks from Firestore (was using the boot-time snapshot,
+  // so staff never saw newly created tasks), re-checks the account is still
+  // enabled, and never leaves the screen stuck on "LOADING TASKS...".
+  const loadAll = async () => {
+    setLoading(true);
+    try {
+      await ensureAuth();
+
+      // 1. Account still valid / not disabled?
+      if (currentUser.id) {
+        const uDoc = await db.collection('users').doc(currentUser.id).get();
+        if (!uDoc.exists || uDoc.data().disabled) {
+          showToast('ACCOUNT DISABLED — CONTACT ADMIN', 'error');
+          logout();
+          return;
+        }
+      }
+
+      // 2. Fresh tasks + today's completions
+      const [tSnap, compSnap] = await Promise.all([
+        db.collection('tasks').get(),
+        db.collection('taskCompletions').where('date','==',todayStr()).get(),
+      ]);
+      const fresh = tSnap.docs.map(d => ({ id:d.id, ...d.data() }));
+      const myTasks = fresh
+        .filter(t => t.departmentId===currentUser.departmentId && t.active!==false && taskActiveToday(t))
+        .sort((a,b) => (parseInt(a.rank)||99)-(parseInt(b.rank)||99));
+      const m = {};
+      compSnap.docs.forEach(d => { m[d.data().taskId] = {id:d.id,...d.data()}; });
+
+      setAllTasks(myTasks); setCompletions(m); setLoadErr('');
+    } catch(e) {
+      console.error('[TaskFlow] staff loadAll failed:', e);
+      setLoadErr('SYNC FAILED — TAP REFRESH');
+    }
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    loadAll();
+    const timer = setInterval(loadAll, 90000);
+    return () => clearInterval(timer);
+  }, [today]);
+
+  const markDone = async (task) => {
+    if (completions[task.id]||completing===task.id||busyRef.current) return;
+    busyRef.current = task.id;
+    setCompleting(task.id);
+    try {
+      const wrote = await writeCompletion(task, currentUser);
+      if (!wrote) { showToast('ALREADY MARKED DONE', 'info'); busyRef.current = null; setCompleting(null); loadAll(); return; }
+      setCompletions(prev => ({...prev,[task.id]:{taskId:task.id,date:todayStr(),completedBy:currentUser.name,completedAt:new Date()}}));
+    } catch(e) {
+      console.error('[TaskFlow] markDone failed:', e);
+      showToast('COULD NOT SAVE — TRY AGAIN', 'error');
+    }
+    busyRef.current = null;
+    setCompleting(null);
+  };
+
+  const pendingTasks = allTasks.filter(t => !completions[t.id]);
+  const doneTasks    = allTasks.filter(t =>  completions[t.id]);
+
+  return (
+    <div className="staff-ui" style={{minHeight:'100vh', background:'var(--bg)'}}>
+      {/* Header — v2.10: no LOG OUT for staff; disabling is admin-side only */}
+      <div className="hdr">
+        <div className="hdr-brand">
+          <div className="hdr-word">TASKFLOW</div>
+          <div className="hdr-id">NDC1877</div>
+          <div className="hdr-ver">{APP_VERSION}</div>
+        </div>
+        {allTasks.length > 0 && <Ring done={doneTasks.length} total={allTasks.length} size={46} />}
+        <button className="ib" onClick={toggleTheme} title="Toggle theme" aria-label="Toggle theme"><Icon n={isDark ? 'sun' : 'moon'} /></button>
+      </div>
+
+      <div className="pg-head desktop-grid">
+        <h1 className="pg-t">{currentUser.name||currentUser.userId}</h1>
+        <Squiggle />
+        <div className="pg-sub">{bizName}{deptName?` › ${deptName}`:''} · {new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})}</div>
+      </div>
+
+      {/* Content */}
+      <div style={S.section} className="desktop-grid">
+        {loadErr && <div className="err">{loadErr}</div>}
+        {loading && allTasks.length===0 ? (
+          <div style={{textAlign:'center', padding:'60px 20px'}}>
+            <div className="pulse" style={{fontFamily:'var(--mono)', fontSize:'0.76rem', letterSpacing:'3px', color:'var(--fg3)'}}>LOADING TASKS...</div>
+          </div>
+        ) : allTasks.length===0 ? (
+          <EmptyState icon="calendar" text="No tasks today" hint="Nothing is scheduled for your department. Tap refresh to check again."
+            action={<button className="btn-s" onClick={loadAll}><Icon n="refresh" s={16} />REFRESH</button>} />
+        ) : (
+          <div className="fade-in">
+            <div className="sec-h">
+              <div className="sec-l">UP NEXT<span className="chip chip-y">{pendingTasks.length} LEFT</span></div>
+              <button className="btn-s" onClick={loadAll}><Icon n="refresh" s={16} />{loading ? '…' : 'REFRESH'}</button>
+            </div>
+            <TaskBoard all={allTasks} completions={completions} busyId={completing} onDone={markDone} showDone={showDone} onToggleDone={()=>setShowDone(v=>!v)} />
+          </div>
+        )}
+      </div>
+
+      <div className="foot">TASKFLOW · NDC1877 · {APP_VERSION} · {fmtDMY(todayStr())}</div>
+    </div>
+  );
+}
+
+// ══════════════════════════════════
+//  MOUNT
+// ══════════════════════════════════
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(
+  <ErrorBoundary>
+    <App />
+  </ErrorBoundary>
+);
+</script>
+</body>
+</html>
